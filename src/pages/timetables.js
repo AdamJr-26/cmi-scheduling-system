@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import classNames from 'classnames';
 import { MdDownload, MdInfo, MdPrint } from 'react-icons/md';
@@ -170,14 +170,19 @@ function toCsv(groups, by, semesterLabel) {
 
 export default function Timetables() {
   const router = useRouter();
-  const by = BY.some((b) => b.value === router.query.by)
-    ? router.query.by
-    : 'teachers';
-  const semester = SEMESTERS.some((s) => s.value === router.query.semester)
-    ? router.query.semester
+  // the page is pre-built without the ?by=&semester= part of the URL, so only
+  // read it once the router is ready (otherwise the first render won't match)
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMounted(true), []);
+  const ready = mounted && router.isReady;
+  const query = ready ? router.query : {};
+  const by = BY.some((b) => b.value === query.by) ? query.by : 'teachers';
+  const semester = SEMESTERS.some((s) => s.value === query.semester)
+    ? query.semester
     : '1';
-  const selected = router.query.id || '';
-  const skipEmpty = router.query.empty !== 'show';
+  const selected = query.id || '';
+  const skipEmpty = query.empty !== 'show';
   const setQuery = (patch) =>
     router.replace(
       { pathname: router.pathname, query: { ...router.query, ...patch } },
@@ -186,7 +191,7 @@ export default function Timetables() {
     );
 
   const { data, isLoading } = useSWR(
-    router.isReady ? `/api/timetables?by=${by}&semester=${semester}` : null
+    ready ? `/api/timetables?by=${by}&semester=${semester}` : null
   );
   const result = data?.data;
   const semesterLabel = SEMESTERS.find((s) => s.value === semester).label;
@@ -337,7 +342,7 @@ export default function Timetables() {
           </p>
         </div>
 
-        {(isLoading || !router.isReady) && <SpinnerLoader size={36} />}
+        {(isLoading || !ready) && <SpinnerLoader size={36} />}
         {empty && (
           <p className="rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500 print:hidden">
             No classes scheduled for {selected ? 'this one' : by} in the{' '}

@@ -6,7 +6,8 @@ import classNames from 'classnames';
 export default function SidebarItem({ outlinedIcon, filledIcon, link, name }) {
   const { isMinimized } = useNavStore();
   const router = useRouter();
-  const currentRoute = router.asPath;
+  // the page itself, without ?query (also matches the pre-built page)
+  const currentRoute = router.pathname;
   const parentPath = router.pathname.replace(/\/[^\/]+$/, ''); // parentPath = '/parent'
   return (
     <li className="relative">

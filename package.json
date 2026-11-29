@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/precache.mjs",
+    "start": "node scripts/serve-offline.mjs",
     "lint": "eslint .",
     "seed": "node scripts/seed.mjs",
-    "check:schedules": "node scripts/check-schedules.mjs"
+    "check:schedules": "node scripts/check-schedules.mjs",
+    "export:sample": "node scripts/export-sample.mjs"
   },
   "dependencies": {
     "classnames": "^2.5.1",
@@ -22,6 +23,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lodash": "^4.18.1",
+    "mingo": "^6.7.2",
     "mongoose": "^9.13.1",
     "mongoose-aggregate-paginate-v2": "^1.1.5",
     "mongoose-paginate-v2": "^1.9.5",

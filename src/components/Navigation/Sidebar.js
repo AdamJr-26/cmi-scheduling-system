@@ -19,6 +19,8 @@ import {
   MdOutlineRule,
   MdOutlinePrint,
   MdPrint,
+  MdOutlineSaveAlt,
+  MdSaveAlt,
   MdRule,
 } from 'react-icons/md';
 import useNavStore from '@/stores/useNavStore';
@@ -111,6 +113,12 @@ export default function Sidebar() {
           filledIcon={<MdPrint size={24} />}
           link="/timetables"
           name="Timetables"
+        />
+        <SidebarItem
+          outlinedIcon={<MdOutlineSaveAlt size={24} />}
+          filledIcon={<MdSaveAlt size={24} />}
+          link="/data"
+          name="Data & backup"
         />
       </ul>
       <p className="text-sm">{isMinimized ? '❣️' : 'BSCS 2023'}</p>

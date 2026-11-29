@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import useOnClickOutside from '@/hooks/useOutsideClick';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
+import { BackupReminder } from '@/offline/components';
 
 export default function MainLayout({ children, name }) {
   const { isOpen, setIsOpen } = useNavStore();
@@ -43,6 +44,7 @@ export default function MainLayout({ children, name }) {
             </h1>
           )}
         </div>
+        <BackupReminder />
         <div key={router.pathname} className="animate-page flex flex-1 flex-col">
           {children}
         </div>

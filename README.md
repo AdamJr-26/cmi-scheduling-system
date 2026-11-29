@@ -1,6 +1,48 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
-## Getting Started
+# Offline version (branch `offline-pwa`)
+
+This branch is a **fully offline app** (a PWA): no server, no database, no
+login. Like an Excel file, everything is saved on the device, in the browser
+(IndexedDB). It can be installed from the browser ("Install app") and then
+opens and works without internet. The online version (MongoDB server) is on
+the `auto-schedule` branch.
+
+- **First run:** choose *Try it with sample data*, *Start empty* or *Open a
+  backup file*.
+- **Data & backup** page (sidebar): *Save backup* downloads one `.json` file
+  with everything; *Open backup* loads one (e.g. on another computer). Data
+  lives only in that browser, so keep backups; clearing the browser's site
+  data deletes it. The app reminds you after many changes.
+- Every page works offline, including Auto-schedule, School rules,
+  Timetables (print / PDF / CSV) and the drag-and-drop scheduler.
+
+```bash
+npm install
+npm run build   # static app in out/ (+ out/precache.json for offline use)
+npm start       # serves out/ on http://localhost:3001 (PORT=... to change)
+npm run dev     # development, http://localhost:3000
+```
+
+`out/` can be put on any static host (Netlify, Cloudflare Pages, GitHub
+Pages, a school web server). Two routes must fall back to their pre-built
+page: `/courses/*` → `/courses/[course].html` and `/scheduler/schedule/*` →
+`/scheduler/schedule/[course].html` (`scripts/serve-offline.mjs` does this).
+Installing as an app and the offline cache need HTTPS (or `localhost`).
+
+**How it works:** the original API handlers (`src/api/`) and data-access code
+(`src/lib/model/`) run in the browser. `next.config.js` swaps `mongoose` for
+`src/offline/mongoose-shim.js`, which keeps the collections in IndexedDB
+(`src/offline/store.js`) and answers MongoDB queries, updates and
+aggregations with [mingo](https://github.com/kofrasa/mingo), with fixes
+where mingo differs from MongoDB (`$lookup` with `localField` + `pipeline`,
+computed fields in `$project`, cross-type comparisons). `fetch('/api/...')`
+is answered in the page by `src/offline/api-router.js`, and `public/sw.js`
+caches the app. The sample school comes from `public/sample-data.json`
+(`npm run export:sample` rebuilds it from a MongoDB database, e.g. after
+`npm run seed`).
+
+# Online version: Getting Started
 
 Install [Node.js](https://nodejs.org/en)
 Install [VS Code](https://code.visualstudio.com/) or any code editor.

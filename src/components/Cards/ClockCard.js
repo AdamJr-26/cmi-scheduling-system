@@ -41,9 +41,9 @@ export default function ClockCard() {
           </defs>
         </Wave>
       </motion.div>
-      <p className="z-10">{format(dateTime, 'PPPP')}</p>
+      <p className="z-10">{dateTime ? format(dateTime, 'PPPP') : ' '}</p>
       <p className="z-10 font-display text-4xl font-semibold">
-        {format(dateTime, 'p')}
+        {dateTime ? format(dateTime, 'p') : ' '}
       </p>
     </div>
   );

@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
+import {
+  MdFolderOpen,
+  MdInsertDriveFile,
+  MdSave,
+  MdSchool,
+  MdWarning,
+  MdWifiOff,
+} from 'react-icons/md';
+import { getMeta, subscribe, whenReady, requestPersistence } from './store';
+import {
+  downloadBackup,
+  loadSampleData,
+  openBackupFile,
+  startEmpty,
+} from './backup';
+
+/** Live info about the offline database (counts, last backup, ...). */
+export function useOfflineMeta() {
+  const [meta, setMeta] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    // how long ago the last backup was, worked out here (not while rendering)
+    const withAge = (m) => ({
+      ...m,
+      backupAgeMs: m.lastBackupAt
+        ? Date.now() - new Date(m.lastBackupAt).getTime()
+        : Infinity,
+    });
+    whenReady().then(() => alive && setMeta(withAge(getMeta())));
+    const off = subscribe((m) => alive && setMeta(withAge(m)));
+    return () => {
+      alive = false;
+      off();
+    };
+  }, []);
+  return meta;
+}
+
+export const isEmpty = (meta) =>
+  !!meta && Object.values(meta.counts).every((n) => n === 0);
+
+/** A hidden file input + a function that opens it and loads the chosen backup. */
+export function useOpenBackup() {
+  const inputRef = useRef(null);
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept=".json,application/json"
+      className="hidden"
+      onChange={async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          await openBackupFile(file);
+          toast.success('Backup opened');
+          window.location.reload();
+        } catch (error) {
+          toast.error(error.message);
+        }
+      }}
+    />
+  );
+  return { input, open: () => inputRef.current?.click() };
+}
+
+function Option({ icon: Icon, title, text, onClick, primary, busy }) {
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={onClick}
+      className={`press flex items-start gap-3 rounded-lg border p-4 text-left transition-colors disabled:opacity-60 ${
+        primary
+          ? 'border-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'border-gray-200 hover:bg-gray-50'
+      }`}
+    >
+      <Icon size={26} className="mt-0.5 flex-shrink-0 text-primary-500" />
+      <span>
+        <span className="block font-display font-semibold">{title}</span>
+        <span className="block text-sm text-gray-500">{text}</span>
+      </span>
+    </button>
+  );
+}
+
+/** First run on this device: choose how to start. */
+export function WelcomeScreen() {
+  const meta = useOfflineMeta();
+  const { input, open } = useOpenBackup();
+  const [busy, setBusy] = useState(false);
+  if (!meta || meta.initialized || !isEmpty(meta)) return null;
+
+  const run = async (fn, message) => {
+    setBusy(true);
+    try {
+      await fn();
+      await requestPersistence();
+      toast.success(message);
+      window.location.reload();
+    } catch (error) {
+      toast.error(error.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ship-gray-900/30 p-4">
+      <div className="animate-pop flex w-full max-w-[520px] flex-col gap-4 rounded-lg bg-white p-6 shadow-xl">
+        <div>
+          <h1 className="font-display text-2xl font-semibold">
+            Welcome to CMI Scheduler
+          </h1>
+          <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
+            <MdWifiOff size={16} /> Works without internet. Everything is saved
+            on this device.
+          </p>
+        </div>
+        <Option
+          busy={busy}
+          primary
+          icon={MdSchool}
+          title="Try it with sample data"
+          text="A sample school with teachers, subjects, rooms and courses, ready for Auto-schedule."
+          onClick={() => run(loadSampleData, 'Sample data loaded')}
+        />
+        <Option
+          busy={busy}
+          icon={MdInsertDriveFile}
+          title="Start empty"
+          text="Set up your own school from scratch."
+          onClick={() => run(startEmpty, 'Ready')}
+        />
+        <Option
+          busy={busy}
+          icon={MdFolderOpen}
+          title="Open a backup file"
+          text="Continue from a backup saved on this or another computer."
+          onClick={open}
+        />
+        {input}
+      </div>
+    </div>
+  );
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** A gentle reminder to save a backup after many changes. */
+export function BackupReminder() {
+  const meta = useOfflineMeta();
+  if (!meta || isEmpty(meta)) return null;
+  const old = meta.backupAgeMs > 7 * DAY;
+  if (meta.changesSinceBackup < 15 && !(old && meta.changesSinceBackup > 0))
+    return null;
+  return (
+    <div className="mx-6 mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-warning-100 px-4 py-2 text-sm text-warning-800 print:hidden">
+      <MdWarning size={18} className="flex-shrink-0" />
+      <span>
+        {meta.lastBackupAt
+          ? 'You have changes that are not in a backup file yet.'
+          : "You haven't saved a backup file yet."}{' '}
+        Your data lives only in this browser.
+      </span>
+      <button
+        type="button"
+        onClick={downloadBackup}
+        className="press ml-auto flex items-center gap-1 rounded-md bg-white px-3 py-1 font-medium text-warning-900 hover:bg-warning-200"
+      >
+        <MdSave size={16} /> Save backup
+      </button>
+      <Link href="/data" className="text-warning-900 underline">
+        More
+      </Link>
+    </div>
+  );
+}

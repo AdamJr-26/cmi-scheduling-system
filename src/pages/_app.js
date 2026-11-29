@@ -6,6 +6,21 @@ import { SWRConfig, useSWRConfig } from 'swr';
 import { useEffect } from 'react';
 import { Karla, Poppins } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
+import { installOfflineApi } from '@/offline/api-router';
+import { WelcomeScreen } from '@/offline/components';
+
+// Offline build: answer every fetch('/api/...') inside the browser, before
+// any page asks for data.
+installOfflineApi();
+
+// Cache the app so it opens without internet (production build only).
+function RegisterServiceWorker() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js').catch((error) => console.error('[sw]', error));
+  }, []);
+  return null;
+}
 
 // After anything is created, edited or deleted through the API, refresh the
 // status cards and setup checklist so they always match what just happened.
@@ -63,6 +78,8 @@ export default function App({ Component, pageProps }) {
         }}
       >
         <RefreshStatusAfterChanges />
+        <RegisterServiceWorker />
+        <WelcomeScreen />
         <Toaster
           position="bottom-center"
           containerStyle={{

@@ -1,29 +1,34 @@
+/**
+ * Offline (PWA) build: a static site with no server. The data-access code
+ * that used to talk to MongoDB runs in the browser instead: 'mongoose' and
+ * its paginate plugins are swapped for an IndexedDB + mingo stand-in
+ * (src/offline/), and fetch('/api/...') is answered by src/offline/api-router.js.
+ */
+const OFFLINE_ALIASES = {
+  mongoose: './src/offline/mongoose-shim.js',
+  'mongoose-paginate-v2': './src/offline/paginate-shim.js',
+  'mongoose-aggregate-paginate-v2': './src/offline/paginate-shim.js',
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        port: '',
-      },
-    ],
-  },
-  // experimental: {
-  //   largePageDataBytes: 128 * 1000000
-  // }
-  // webpack5: true,
-  // Node-only modules resolve to an empty stub in browser bundles.
+  output: 'export',
+  images: { unoptimized: true },
   turbopack: {
     resolveAlias: {
+      ...OFFLINE_ALIASES,
       fs: { browser: './src/lib/shims/empty.js' },
       child_process: { browser: './src/lib/shims/empty.js' },
     },
   },
   webpack: (config) => {
-    config.resolve.fallback = { fs: false, child_process: false };
-
+    const path = require('path');
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      ...Object.fromEntries(Object.entries(OFFLINE_ALIASES).map(([k, v]) => [k, path.resolve(__dirname, v)])),
+    };
+    config.resolve.fallback = { ...config.resolve.fallback, fs: false, child_process: false };
     return config;
   },
 };
