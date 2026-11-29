@@ -99,7 +99,7 @@ export function WelcomeScreen() {
   const { input, open } = useOpenBackup();
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState('choose');
-  if (!meta || meta.initialized || !isEmpty(meta)) return null;
+  if (!meta || meta.blocked || meta.initialized || !isEmpty(meta)) return null;
 
   const run = async (fn, message) => {
     setBusy(true);
@@ -177,6 +177,28 @@ export function WelcomeScreen() {
             />
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** The data in this browser was saved by a newer version: don't touch it. */
+export function NewerVersionScreen() {
+  const meta = useOfflineMeta();
+  if (!meta?.blocked) return null;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ship-gray-900/40 p-4">
+      <div className="flex w-full max-w-[480px] flex-col gap-3 rounded-lg bg-white p-6 shadow-xl">
+        <h1 className="font-display text-xl font-semibold">Please update the app</h1>
+        <p className="text-sm text-gray-600">{meta.blocked}</p>
+        <p className="text-sm text-gray-600">
+          Your data is safe and hasn&apos;t been changed. If you just installed an update, reload to finish it.
+        </p>
+        <div>
+          <button type="button" onClick={() => window.location.reload()} className="press rounded-lg bg-primary-500 px-4 py-2 font-display font-medium text-white hover:bg-primary-600">
+            Reload
+          </button>
+        </div>
       </div>
     </div>
   );

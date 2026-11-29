@@ -3,6 +3,9 @@
  * scripts/precache.mjs after `npm run build`. Data never goes through here:
  * it lives in the browser's IndexedDB. */
 const PREFIX = 'cmi-scheduler-';
+// replaced by scripts/precache.mjs on every build: a changed sw.js is how
+// browsers notice a new version and install it
+const BUILD = 'dev';
 
 async function loadManifest() {
   const res = await fetch('/precache.json', { cache: 'no-store' });

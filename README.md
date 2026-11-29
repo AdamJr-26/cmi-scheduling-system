@@ -35,6 +35,28 @@ page: `/courses/*` → `/courses/[course].html` and `/scheduler/schedule/*` →
 `/scheduler/schedule/[course].html` (`scripts/serve-offline.mjs` does this).
 Installing as an app and the offline cache need HTTPS (or `localhost`).
 
+## Versions and releasing
+
+The app version (`package.json` → `version`, shown in the sidebar and on
+Data & backup) and the **data format** (`DATA_FORMAT` in
+`src/lib/data-format.mjs`) are written into the browser data and into every
+backup file. Opening older data runs the upgrade steps in `MIGRATIONS`
+(format 1 → 2 → 3 ...), keeping a safety copy of the browser data first.
+Data or backups from a newer version are not touched; the app asks to be
+updated. See `CHANGELOG.md` for what each version changed.
+
+Release checklist:
+
+1. Bump `version` in `package.json` (1.0.1 fixes, 1.1.0 features,
+   2.0.0 big changes) and add an entry to `CHANGELOG.md`.
+2. If the update changes how data is stored (a new field, renamed field, new
+   collection...): add `MIGRATIONS[n]` (format n → n+1) and set
+   `DATA_FORMAT = n + 1`. Never edit a released step; add a new one.
+3. `npm run build && npm start`, open the app, **Save backup**, and save the
+   file as `test/backups/format-<n>_app-<version>.json`.
+4. `npm run test:backups` must pass (every saved backup still opens), then
+   publish `out/`. Open apps pick up the update and offer to reload.
+
 **How it works:** the original API handlers (`src/api/`) and data-access code
 (`src/lib/model/`) run in the browser. `next.config.js` swaps `mongoose` for
 `src/offline/mongoose-shim.js`, which keeps the collections in IndexedDB

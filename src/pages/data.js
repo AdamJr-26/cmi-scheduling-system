@@ -7,6 +7,7 @@ import { Button } from '@/components/Buttons';
 import { useOfflineMeta, useOpenBackup } from '@/offline/components';
 import { downloadBackup, loadSampleData, startEmpty } from '@/offline/backup';
 import { requestPersistence } from '@/offline/store';
+import { APP_VERSION, DATA_FORMAT } from '@/lib/data-format.mjs';
 
 const LABELS = { teachers: 'Teachers', subjects: 'Subjects', rooms: 'Rooms', courses: 'Courses', schedules: 'Class schedules' };
 
@@ -90,6 +91,10 @@ export default function DataPage() {
                 <li>
                   <b>Last backup file:</b> {when(meta.lastBackupAt)}
                   {meta.changesSinceBackup > 0 && ` (${meta.changesSinceBackup} change${meta.changesSinceBackup > 1 ? 's' : ''} since)`}
+                </li>
+                <li>
+                  <b>App version:</b> {APP_VERSION} · <b>Data format:</b> {DATA_FORMAT}{' '}
+                  <span className="text-gray-400">(backups from older versions open and are upgraded automatically)</span>
                 </li>
                 {storage && (
                   <li>

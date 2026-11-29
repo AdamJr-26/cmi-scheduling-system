@@ -3,23 +3,38 @@ import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import 'react-tooltip/dist/react-tooltip.css';
 import { SWRConfig, useSWRConfig } from 'swr';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Karla, Poppins } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import { installOfflineApi } from '@/offline/api-router';
-import { WelcomeScreen } from '@/offline/components';
+import { NewerVersionScreen, WelcomeScreen } from '@/offline/components';
+import { APP_NAME } from '@/lib/school-profile.mjs';
 
 // Offline build: answer every fetch('/api/...') inside the browser, before
 // any page asks for data.
 installOfflineApi();
 
-// Cache the app so it opens without internet (production build only).
+// Cache the app so it opens without internet (production build only). When
+// a new version is installed while the app is open, offer to reload into it.
 function RegisterServiceWorker() {
+  const [updated, setUpdated] = useState(false);
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    const onChange = () => hadController && setUpdated(true);
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
     navigator.serviceWorker.register('/sw.js').catch((error) => console.error('[sw]', error));
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', onChange);
   }, []);
-  return null;
+  if (!updated) return null;
+  return (
+    <div className="animate-pop fixed bottom-4 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-lg bg-ship-gray-900 px-4 py-3 text-sm text-white shadow-lg print:hidden">
+      A new version of {APP_NAME} is ready.
+      <button type="button" onClick={() => window.location.reload()} className="rounded-md bg-white px-3 py-1 font-medium text-ship-gray-900">
+        Reload
+      </button>
+    </div>
+  );
 }
 
 // After anything is created, edited or deleted through the API, refresh the
@@ -80,6 +95,7 @@ export default function App({ Component, pageProps }) {
         <RefreshStatusAfterChanges />
         <RegisterServiceWorker />
         <WelcomeScreen />
+        <NewerVersionScreen />
         <Toaster
           position="bottom-center"
           containerStyle={{

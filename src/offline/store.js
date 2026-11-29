@@ -2,21 +2,45 @@
  * The offline database: every collection lives in memory and is saved to
  * this browser's IndexedDB after each change. Like an Excel file, it can be
  * saved to / opened from a backup file (see src/pages/data.js).
+ *
+ * Versioned (src/lib/data-format.mjs): saved data and backups record their
+ * data format; older ones are upgraded step by step when opened (a safety
+ * copy of the browser data is kept first), newer ones are refused with
+ * "please update the app".
  */
+import {
+  APP_VERSION,
+  BACKUP_KIND,
+  COLLECTIONS,
+  DATA_FORMAT,
+  NewerFormatError,
+  backupFormat,
+  migrateData,
+} from '@/lib/data-format.mjs';
 
-export const COLLECTIONS = ['teachers', 'subjects', 'rooms', 'courses', 'schedules', 'settings'];
-export const FORMAT = 'cmi-scheduler-backup';
-export const FORMAT_VERSION = 1;
+export { COLLECTIONS };
+export const FORMAT = BACKUP_KIND;
 
 const DB_NAME = 'cmi-scheduler';
 const STORE = 'data';
 const KEY = 'db';
 
 const empty = () => Object.fromEntries(COLLECTIONS.map((c) => [c, []]));
+const freshMeta = (patch = {}) => ({
+  initialized: false,
+  updatedAt: null,
+  lastBackupAt: null,
+  changesSinceBackup: 0,
+  dataFormat: DATA_FORMAT,
+  appVersion: APP_VERSION,
+  ...patch,
+});
 
 const state = {
   data: empty(),
-  meta: { initialized: false, updatedAt: null, lastBackupAt: null, changesSinceBackup: 0 },
+  meta: freshMeta(),
+  // saved by a newer version of the app: explain it, never overwrite it
+  blocked: null,
 };
 const listeners = new Set();
 let ready = null;
@@ -46,17 +70,28 @@ async function idb(mode, fn) {
   });
 }
 
-/** Load the saved database once (no-op on the server). */
+/** Load the saved database once (no-op on the server), upgrading it if needed. */
 export function whenReady() {
   if (!ready) {
     ready = (async () => {
       if (!hasIDB()) return;
       try {
         const saved = await idb('readonly', (s) => s.get(KEY));
-        if (saved?.data) {
-          state.data = { ...empty(), ...saved.data };
-          state.meta = { ...state.meta, ...saved.meta };
+        if (!saved?.data) return;
+        const format = Number(saved.meta?.dataFormat) || 1;
+        if (format > DATA_FORMAT) {
+          state.blocked = new NewerFormatError(format, saved.meta?.appVersion).message;
+          return;
         }
+        let data = saved.data;
+        if (format < DATA_FORMAT) {
+          // keep the data exactly as it was before upgrading it
+          await idb('readwrite', (s) => s.put({ ...saved, keptAt: new Date().toISOString() }, `${KEY}-before-format-${DATA_FORMAT}`));
+          data = migrateData(saved.data, format).data;
+        }
+        state.data = { ...empty(), ...data };
+        state.meta = { ...freshMeta(), ...saved.meta, dataFormat: DATA_FORMAT, appVersion: APP_VERSION };
+        if (format < DATA_FORMAT || saved.meta?.appVersion !== APP_VERSION) await persistNow();
       } catch (error) {
         console.error('[offline] could not read saved data', error);
       }
@@ -66,13 +101,13 @@ export function whenReady() {
 }
 
 function persistSoon() {
-  if (!hasIDB()) return;
+  if (!hasIDB() || state.blocked) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(persistNow, 150);
 }
 
 export async function persistNow() {
-  if (!hasIDB()) return;
+  if (!hasIDB() || state.blocked) return;
   clearTimeout(saveTimer);
   try {
     await idb('readwrite', (s) => s.put({ data: state.data, meta: state.meta }, KEY));
@@ -101,6 +136,7 @@ export function markChanged() {
 export function getMeta() {
   return {
     ...state.meta,
+    blocked: state.blocked,
     counts: Object.fromEntries(COLLECTIONS.map((c) => [c, state.data[c]?.length || 0])),
   };
 }
@@ -114,7 +150,10 @@ export function subscribe(fn) {
 export function exportBackup() {
   return {
     format: FORMAT,
-    version: FORMAT_VERSION,
+    // `version` is what backups made before versioning used for the format
+    version: DATA_FORMAT,
+    dataFormat: DATA_FORMAT,
+    appVersion: APP_VERSION,
     app: 'Class Scheduler',
     savedAt: new Date().toISOString(),
     data: state.data,
@@ -128,19 +167,26 @@ export function markBackedUp() {
   notify();
 }
 
-/** Replace everything with a backup file's contents. Throws if it isn't one. */
+/**
+ * Replace everything with a backup file's contents, upgrading older backups.
+ * Throws if it isn't a backup, or was made by a newer version of the app.
+ */
 export async function importBackup(file, { isSample = false } = {}) {
-  if (!file || file.format !== FORMAT || typeof file.data !== 'object') {
+  if (!file || file.format !== FORMAT || typeof file.data !== 'object' || file.data === null) {
     throw new Error("This file isn't a Class Scheduler backup.");
   }
-  if (file.version > FORMAT_VERSION) {
-    throw new Error('This backup was made by a newer version of the app.');
-  }
-  state.data = { ...empty() };
-  for (const c of COLLECTIONS) {
-    state.data[c] = Array.isArray(file.data[c]) ? file.data[c] : [];
-  }
-  state.meta = { ...state.meta, initialized: true, updatedAt: new Date().toISOString(), changesSinceBackup: 0, lastBackupAt: isSample ? null : file.savedAt || null };
+  const { data } = migrateData(file.data, backupFormat(file), { appVersion: file.appVersion });
+  state.data = { ...empty(), ...data };
+  state.blocked = null;
+  state.meta = freshMeta({
+    ...state.meta,
+    initialized: true,
+    updatedAt: new Date().toISOString(),
+    changesSinceBackup: 0,
+    lastBackupAt: isSample ? null : file.savedAt || null,
+    dataFormat: DATA_FORMAT,
+    appVersion: APP_VERSION,
+  });
   await persistNow();
   notify();
 }
@@ -148,7 +194,8 @@ export async function importBackup(file, { isSample = false } = {}) {
 /** Erase everything (start a new, empty file). */
 export async function resetAll({ initialized = true } = {}) {
   state.data = empty();
-  state.meta = { initialized, updatedAt: new Date().toISOString(), lastBackupAt: null, changesSinceBackup: 0 };
+  state.blocked = null;
+  state.meta = freshMeta({ initialized, updatedAt: new Date().toISOString() });
   await persistNow();
   notify();
 }

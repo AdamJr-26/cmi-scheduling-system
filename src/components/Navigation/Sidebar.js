@@ -25,6 +25,8 @@ import {
 } from 'react-icons/md';
 import useNavStore from '@/stores/useNavStore';
 import useSchoolProfile from '@/components/School/useSchoolProfile';
+import { APP_VERSION } from '@/lib/data-format.mjs';
+import { APP_NAME } from '@/lib/school-profile.mjs';
 import classNames from 'classnames';
 
 export default function Sidebar() {
@@ -124,7 +126,9 @@ export default function Sidebar() {
           name="Data & backup"
         />
       </ul>
-      <p className="text-sm">{isMinimized ? '❣️' : 'BSCS 2023'}</p>
+      <p className="text-xs text-gray-400" title={`${APP_NAME} version ${APP_VERSION}`}>
+        {isMinimized ? `v${APP_VERSION.split('.')[0]}` : `${APP_NAME} v${APP_VERSION}`}
+      </p>
       <button
         onClick={() => setIsMinimized(!isMinimized)}
         className="absolute bottom-[15%] right-[-15px] hidden aspect-square h-[30px] w-[30px] rounded-full border border-gray-300 bg-white

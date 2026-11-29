@@ -26,5 +26,9 @@ const walk = (dir) => {
 walk(OUT);
 const version = hash.digest('hex').slice(0, 12);
 fs.writeFileSync(path.join(OUT, 'precache.json'), JSON.stringify({ version, files }));
+// stamp the build into the service worker so installed apps pick up this release
+const swPath = path.join(OUT, 'sw.js');
+const appVersion = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${appVersion}+${version}';`));
 const size = files.reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0);
 console.log(`precache.json: ${files.length} files, ${(size / 1024 / 1024).toFixed(1)} MB, version ${version}`);

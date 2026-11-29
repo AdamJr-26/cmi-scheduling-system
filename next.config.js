@@ -13,6 +13,8 @@ const OFFLINE_ALIASES = {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // the release number, shown in the app and written into backup files
+  env: { APP_VERSION: require('./package.json').version },
   output: 'export',
   images: { unoptimized: true },
   turbopack: {

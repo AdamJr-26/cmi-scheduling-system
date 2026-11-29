@@ -185,11 +185,10 @@ export default function SchoolRules() {
           <MdInfo size={20} className="flex-shrink-0 text-primary-500" />
           <p>
             Auto-schedule always follows these rules: classes stay inside school
-            hours, never during breaks, and within the daily limits.{' '}
-            <code className="rounded bg-white px-1">npm run check:schedules</code>{' '}
-            also reports any saved class that breaks them, including ones placed
-            by hand. Changing the rules doesn&apos;t move classes that are already
-            scheduled.
+            hours, never during breaks, and within the daily limits. Changing the
+            rules doesn&apos;t move classes that are already scheduled; to apply
+            new rules to them, reset those sections in the Scheduler and run
+            Auto-schedule again.
           </p>
         </div>
 

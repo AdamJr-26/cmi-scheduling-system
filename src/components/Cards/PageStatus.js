@@ -148,7 +148,7 @@ export function SchedulerStatus() {
           value: overview?.schedules,
           note: overview
             ? overview.schedules
-              ? 'One per subject per section. Run npm run check:schedules to verify there are no conflicts.'
+              ? 'One per subject per section. See them all on the Timetables page.'
               : 'Nothing scheduled yet. Click Auto-schedule to start.'
             : '',
           tone: overview && !overview.schedules ? 'warn' : 'info',
