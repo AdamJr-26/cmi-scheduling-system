@@ -69,6 +69,7 @@ export default function SubjectForm({
         <InputField
           type="text"
           name="code"
+          inputClassName="uppercase placeholder:normal-case"
           label="Subject Code"
           placeholder="e.g. APPSDEV"
         />

@@ -1,5 +1,5 @@
 import GridLayout, { WidthProvider } from 'react-grid-layout';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { format, areIntervalsOverlapping } from 'date-fns';
 import { parse } from '@/utils/date-parse';
 import useSchedulerStore from '@/stores/useSchedulerStore';
@@ -253,7 +253,11 @@ export default function Scheduler({
               'border-info-400 bg-info-100':
                 (!schedule.static && courses.length > 1 && inSubjectCourses) ||
                 isMerging,
-              'border border-gray-400 bg-gray-100': schedule.static,
+              // other sections' classes in this room: faded so yours stand
+              // out, unless they can be merged with yours
+              'border border-gray-400 bg-gray-100': schedule.static && mergeable,
+              'border border-dashed border-gray-300 bg-gray-50 text-gray-400 opacity-70':
+                schedule.static && !mergeable,
             },
             {
               'cursor-default': schedule.static,
@@ -1414,8 +1418,35 @@ export default function Scheduler({
     setIsResizing(false);
   }
 
+  // react-grid-layout puts a dropped item's top-left corner at the cursor, so
+  // pointing at the middle of a cell lands it one cell to the right/below.
+  // Shift the drag position by half a cell so it lands on the cell under the
+  // cursor. This runs on the native event before React passes it to the grid.
+  const gridWrapperRef = useRef(null);
+  const gridColsRef = useRef(1);
+  gridColsRef.current = headerColumns.length;
+  useEffect(() => {
+    const wrapper = gridWrapperRef.current;
+    if (!wrapper) return;
+    function centerDropOnCursor(e) {
+      const grid = wrapper.querySelector('.react-grid-layout');
+      if (!grid || !grid.contains(e.target)) return;
+      const colWidth = grid.clientWidth / gridColsRef.current;
+      const rowHeight = 40; // matches rowHeight on the grid below
+      Object.defineProperty(e, 'clientX', {
+        value: e.clientX - colWidth / 2,
+        configurable: true,
+      });
+      Object.defineProperty(e, 'clientY', {
+        value: e.clientY - rowHeight / 2,
+        configurable: true,
+      });
+    }
+    wrapper.addEventListener('dragover', centerDropOnCursor);
+    return () => wrapper.removeEventListener('dragover', centerDropOnCursor);
+  }, []);
   return (
-    <div className="min-w-[900px]">
+    <div className="min-w-[900px]" ref={gridWrapperRef}>
       <PopupLoader
         isOpen={isFetchingOtherRooms}
         message="Getting the rooms used by the merged class and their schedules..."

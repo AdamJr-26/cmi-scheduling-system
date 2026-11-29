@@ -8,13 +8,38 @@ import {
   MdArrowDropDown,
   MdArrowRight,
   MdCheckCircle,
-  MdCancel,
 } from 'react-icons/md';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import CourseSchedulerYearSecTable from './CourseSchedulerYearSecTable';
 import { SpinnerLoader } from '../Loaders';
 import { SearchForm } from '../Forms';
 import { withoutKey } from '@/utils/table-utils';
+import { semesterProgress } from '@/utils/schedule-status';
+
+// "All done", "2/5 sections" or "No subjects" for one semester of a course.
+function SemesterProgressBadge({ semester }) {
+  const { total, done, started } = semesterProgress(semester);
+  if (!total) {
+    return <span className="text-xs text-gray-400">No subjects</span>;
+  }
+  const isDone = done === total;
+  return (
+    <span
+      title={`${done} of ${total} sections fully scheduled`}
+      className={classNames(
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[0.1rem] text-xs font-medium',
+        {
+          'bg-success-100 text-success-700': isDone,
+          'bg-warning-100 text-warning-700': !isDone && started,
+          'bg-danger-100 text-danger-700': !isDone && !started,
+        }
+      )}
+    >
+      {isDone && <MdCheckCircle size={14} />}
+      {isDone ? 'All done' : `${done}/${total} sections`}
+    </span>
+  );
+}
 
 export default function CourseSchedulerTable({ type }) {
   const [searchValue, setSearchValue] = useState('');
@@ -62,19 +87,19 @@ export default function CourseSchedulerTable({ type }) {
       },
       {
         Header: '1st sem',
-        accessor: 'schedCompletionStatus.firstSem.isCompleted', // accessor is the "key" in the data
+        accessor: 'schedCompletionStatus.firstSem', // accessor is the "key" in the data
       },
       {
         Header: '2nd sem',
-        accessor: 'schedCompletionStatus.secondSem.isCompleted', // accessor is the "key" in the data
+        accessor: 'schedCompletionStatus.secondSem', // accessor is the "key" in the data
       },
       // {
       //   Header: 'Special',
-      //   accessor: 'schedCompletionStatus.special.isCompleted', // accessor is the "key" in the data
+      //   accessor: 'schedCompletionStatus.special', // accessor is the "key" in the data
       // },
       {
         Header: 'Summer',
-        accessor: 'schedCompletionStatus.summer.isCompleted', // accessor is the "key" in the data
+        accessor: 'schedCompletionStatus.summer', // accessor is the "key" in the data
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,21 +197,7 @@ export default function CourseSchedulerTable({ type }) {
                                 className="text-center"
                                 {...withoutKey(cell.getCellProps())}
                               >
-                                <div className="flex items-center justify-center">
-                                  <div className="h-[24px] w-[24px] rounded-full bg-white">
-                                    {cell.value == true ? (
-                                      <MdCheckCircle
-                                        size={24}
-                                        className="text-success-400"
-                                      />
-                                    ) : (
-                                      <MdCancel
-                                        size={24}
-                                        className="text-danger-400"
-                                      />
-                                    )}
-                                  </div>
-                                </div>
+                                <SemesterProgressBadge semester={cell.value} />
                               </td>
                             );
                           } else {

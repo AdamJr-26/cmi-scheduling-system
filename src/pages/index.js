@@ -7,17 +7,16 @@ const ClockCard = dynamic(() => import('@/components/Cards/ClockCard'), {
   ssr: false,
 });
 import CountCard from '@/components/Cards/CountCard';
+import SetupChecklist from '@/components/Cards/SetupChecklist';
 import {
   MdCircle,
   MdIncompleteCircle,
   MdGroups,
   MdAccessTimeFilled,
 } from 'react-icons/md';
-import currentSchedules from '@/lib/test_data/current-schedules';
 import useSWR from 'swr';
 
 export default function Home() {
-  const sampleData = useMemo(() => currentSchedules, []);
   const {
     data: result,
     isLoading,
@@ -69,6 +68,7 @@ export default function Home() {
             />
           </div>
         </div>
+        <SetupChecklist />
         {/* Table */}
         <div className="flex flex-col gap-6">
           <div className="flex flex-col">

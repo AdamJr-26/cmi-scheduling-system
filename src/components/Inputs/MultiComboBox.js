@@ -15,11 +15,15 @@ export default function MultiComboBox({
   selectionType = 'default',
   searchUrl = '',
   filter = {},
+  // shown when a search finds nothing, e.g. where to create the missing item
+  emptyMessage = '',
 }) {
   const [field, meta, helpers] = useField(name);
   const [inputValue, setInputValue] = useState('');
   const [selectedItems, setSelectedItems] = useState(field.value);
   const [searchedItems, setSearchedItems] = useState([]);
+  // the query whose results are in searchedItems
+  const [searchedFor, setSearchedFor] = useState('');
 
   // fetcher on input change
   useEffect(() => {
@@ -35,9 +39,9 @@ export default function MultiComboBox({
       )
         .then((res) => res.json())
         .then((result) => {
-          if (result?.data && result?.data?.length) {
-            setSearchedItems([...result.data]);
-          }
+          // replace the results even when empty, so old matches don't linger
+          setSearchedItems(Array.isArray(result?.data) ? [...result.data] : []);
+          setSearchedFor(inputValue);
         })
         .catch((err) => {
           if (err.name !== 'AbortError') {
@@ -272,6 +276,22 @@ export default function MultiComboBox({
             {infoMessage}
           </p>
         )}
+        {inputValue &&
+          searchedFor === inputValue &&
+          !searchedItems.length && (
+            <p className="flex gap-1 text-sm text-warning-700">
+              <span>
+                <MdInfo size={16} className="-mt-[2px]" />
+              </span>
+              <span>
+                No matches for &quot;{inputValue}&quot;.{' '}
+                {emptyMessage ||
+                  (selectionType == 'teacher'
+                    ? 'Add the teacher on the Teachers page first.'
+                    : 'Add it on its page first.')}
+              </span>
+            </p>
+          )}
         {meta.error && meta.touched && !isOpen && (
           <p className="flex gap-1 text-sm text-danger-500">
             {/* <span>

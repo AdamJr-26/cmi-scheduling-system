@@ -4,6 +4,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
 import { withoutKey } from '@/utils/table-utils';
+import { sectionStatus, SECTION_STATUS_LABEL } from '@/utils/schedule-status';
 
 export default function CourseSchedulerYearSecTable({
   data,
@@ -24,7 +25,8 @@ export default function CourseSchedulerYearSecTable({
       },
       {
         Header: 'Status',
-        accessor: 'status',
+        id: 'status',
+        accessor: (yearSec) => sectionStatus(yearSec),
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -42,6 +44,9 @@ export default function CourseSchedulerYearSecTable({
 
   return (
     <>
+      <p className="mt-3 text-xs text-ship-gray-500">
+        Click a section to open it in the scheduler.
+      </p>
       <table
         {...getTableProps()}
         className="w-full border-separate border-spacing-y-2"
@@ -100,18 +105,17 @@ export default function CourseSchedulerYearSecTable({
                                 {
                                   'bg-success-100 text-success-600':
                                     cell.value == 'completed',
-                                },
-                                {
                                   'bg-warning-100 text-warning-600':
                                     cell.value == 'incomplete',
-                                },
-                                {
                                   'bg-danger-100 text-danger-600':
                                     cell.value == 'unscheduled',
+                                  'bg-gray-100 text-gray-500':
+                                    cell.value == 'no-subjects',
                                 }
                               )}
                             >
-                              {cell.render('Cell')}
+                              {SECTION_STATUS_LABEL[cell.value] ||
+                                cell.render('Cell')}
                             </p>
                           </div>
                         ) : (

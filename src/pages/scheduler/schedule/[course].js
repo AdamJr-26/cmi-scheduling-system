@@ -230,7 +230,7 @@ export default function Schedule() {
   );
 
   if (!schedulerData && isLoading) {
-    return <FullPageLoader message="Getting scheduler data please wait..." />;
+    return <FullPageLoader message="Loading the timetable and rooms for this section. This can take a few seconds..." />;
   }
 
   if (error && !isLoading) {
@@ -557,7 +557,27 @@ export default function Schedule() {
               {schedulerData?.course.section}
             </h1>
           </div>
-          <div className="ml-auto flex gap-2">
+          {/* what the colours on the timetable mean */}
+          <div className="ml-auto hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 md:flex">
+            <span className="font-medium">This section:</span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded border-2 border-success-400 bg-success-100" />
+              full-time teacher
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded border-2 border-warning-400 bg-warning-100" />
+              part-time teacher
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded border-2 border-info-400 bg-info-100" />
+              merged class
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 rounded border border-dashed border-gray-300 bg-gray-50" />
+              other sections
+            </span>
+          </div>
+          <div className="ml-auto flex gap-2 md:ml-4">
             <Button secondary small onClick={checkForChanges}>
               Cancel
             </Button>
@@ -594,11 +614,27 @@ export default function Schedule() {
             </div>
             <div className="w-full">
               {!selectedRooms.length ? (
-                <div
-                  className="flex h-full items-center justify-center
-                 text-center text-gray-400"
-                >
-                  <p className="text-xl">Select a room for scheduling</p>
+                <div className="flex h-full items-center justify-center p-6">
+                  <div className="flex max-w-[420px] flex-col gap-4">
+                    <p className="font-display text-xl font-semibold text-gray-700">
+                      How to schedule this section
+                    </p>
+                    <ol className="flex flex-col gap-3 text-sm text-gray-600">
+                      {[
+                        'Click "+ Room" and pick a room. You can add more than one.',
+                        'Drag a subject from the right onto the day and start time you want.',
+                        'Drag the bottom edge of a class to make it longer or shorter. "Time Left" on the subject counts down.',
+                        'Click "Done" to save.',
+                      ].map((text, index) => (
+                        <li key={index} className="flex gap-3">
+                          <span className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full bg-primary-500 text-xs font-semibold text-white">
+                            {index + 1}
+                          </span>
+                          <span>{text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </div>
               ) : (
                 <Scrollbars style={{ height: '100%' }} universal autoHide>
@@ -623,6 +659,9 @@ export default function Schedule() {
                   onClick={() => setIsResetConfirmOpen(true)}
                 />
               </div>
+              <p className="-mt-2 text-xs text-gray-500">
+                Drag a subject onto the timetable.
+              </p>
               <ul className="flex flex-col gap-4">
                 {draggableSchedules.flat()}
               </ul>

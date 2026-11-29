@@ -58,6 +58,7 @@ export default function RoomForm({
         <InputField
           type="text"
           name="code"
+          inputClassName="uppercase placeholder:normal-case"
           label="Room Code"
           placeholder="e.g. CB205"
         />

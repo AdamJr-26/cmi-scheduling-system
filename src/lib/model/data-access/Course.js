@@ -978,6 +978,8 @@ class Course extends Model {
                   then: {
                     year: '$yearSections.year',
                     section: '$yearSections.section',
+                    // lets the UI tell "nothing to schedule" apart from "not scheduled yet"
+                    subjectCount: { $size: '$yearSections.semesterSubjects.subjects' },
                     status: {
                       $cond: {
                         if: {
@@ -1071,6 +1073,8 @@ class Course extends Model {
                   then: {
                     year: '$yearSections.year',
                     section: '$yearSections.section',
+                    // lets the UI tell "nothing to schedule" apart from "not scheduled yet"
+                    subjectCount: { $size: '$yearSections.semesterSubjects.subjects' },
                     status: {
                       $cond: {
                         if: {
@@ -1164,6 +1168,8 @@ class Course extends Model {
                   then: {
                     year: '$yearSections.year',
                     section: '$yearSections.section',
+                    // lets the UI tell "nothing to schedule" apart from "not scheduled yet"
+                    subjectCount: { $size: '$yearSections.semesterSubjects.subjects' },
                     status: {
                       $cond: {
                         if: {
@@ -1255,6 +1261,8 @@ class Course extends Model {
                   then: {
                     year: '$yearSections.year',
                     section: '$yearSections.section',
+                    // lets the UI tell "nothing to schedule" apart from "not scheduled yet"
+                    subjectCount: { $size: '$yearSections.semesterSubjects.subjects' },
                     status: {
                       $cond: {
                         if: {

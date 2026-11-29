@@ -3,7 +3,13 @@ import { useState } from 'react';
 import { useField } from 'formik';
 import classNames from 'classnames';
 
-export default function InputField({ label, infoMessage, ...props }) {
+// inputClassName adds classes to the <input> itself (e.g. "uppercase")
+export default function InputField({
+  label,
+  infoMessage,
+  inputClassName = '',
+  ...props
+}) {
   const [showPass, setShowPass] = useState(false);
   const [field, meta] = useField(props);
   return (
@@ -45,7 +51,8 @@ export default function InputField({ label, infoMessage, ...props }) {
               meta.error && meta.touched,
             'border-ship-gray-200 focus:ring-primary-500':
               !meta.error && !meta.touched,
-          }
+          },
+          inputClassName
         )}
       />
       {infoMessage && !meta.error && (

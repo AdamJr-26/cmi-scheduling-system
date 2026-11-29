@@ -94,6 +94,7 @@ export default function CourseForm({
         <InputField
           type="text"
           name="code"
+          inputClassName="uppercase placeholder:normal-case"
           label="Course Code"
           placeholder="e.g. BSCS"
         />
@@ -157,12 +158,12 @@ export default function CourseForm({
                       </div>
                       <div className="flex w-full flex-col gap-2 rounded-md bg-gray-100 p-2">
                         <InputField
-                          // label="Section count"
+                          label="Number of sections"
                           name={`yearSections[${index}].sectionCount`}
                           min={1}
                           key={index}
                           type="number"
-                          placeholder="sections count"
+                          placeholder="e.g. 2"
                         />
                         <Tabs>
                           <TabList className="scrollbar-hide mb-2 flex w-full gap-2 overflow-x-auto">
@@ -195,6 +196,7 @@ export default function CourseForm({
                             <MultiComboBox
                               placeholder="Enter subject code or name"
                               name={`yearSections[${index}].semesterSubjects[0].subjects`}
+                              emptyMessage={`Only ${courseFormik.values.type == 'shs' ? 'Senior High' : 'College'} 1st-semester subjects can be added here. Create the subject on the Subjects page first.`}
                               searchUrl="/api/subjects/search"
                               // label="Subjects"
                               filter={{
@@ -207,6 +209,7 @@ export default function CourseForm({
                             <MultiComboBox
                               placeholder="Enter subject code or name"
                               name={`yearSections[${index}].semesterSubjects[1].subjects`}
+                              emptyMessage={`Only ${courseFormik.values.type == 'shs' ? 'Senior High' : 'College'} 2nd-semester subjects can be added here. Create the subject on the Subjects page first.`}
                               searchUrl="/api/subjects/search"
                               // label="Subjects"
                               filter={{
@@ -230,6 +233,7 @@ export default function CourseForm({
                             <MultiComboBox
                               placeholder="Enter subject code or name"
                               name={`yearSections[${index}].semesterSubjects[2].subjects`}
+                              emptyMessage={`Only ${courseFormik.values.type == 'shs' ? 'Senior High' : 'College'} subjects can be added here. Create the subject on the Subjects page first.`}
                               searchUrl="/api/subjects/search"
                               // label="Subjects"
                               filter={{
