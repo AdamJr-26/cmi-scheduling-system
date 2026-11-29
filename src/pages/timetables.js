@@ -110,14 +110,18 @@ function WeekGrid({ group, days, dayStart, dayEnd, by, breaks = [] }) {
                 <td
                   key={d}
                   rowSpan={span}
-                  className="border border-gray-300 p-0 align-top"
+                  className="relative border border-gray-300 p-0 align-top"
                 >
+                  {/* fills the whole cell, however many rows the class spans
+                      (h-full doesn't work inside a table cell) */}
                   <div
+                    aria-hidden
                     className={classNames(
-                      'h-full border-l-4 p-1 leading-tight',
+                      'absolute inset-0 border-l-4',
                       colorOf(m.subject)
                     )}
-                  >
+                  />
+                  <div className="relative border-l-4 border-transparent p-1 leading-tight">
                     <p className="font-display font-semibold">{m.subject}</p>
                     <p className="truncate">{m.sections.join(', ')}</p>
                     <p className="truncate text-gray-600">
