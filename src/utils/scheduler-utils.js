@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid';
 import _ from 'lodash';
-import { parse, differenceInMinutes } from 'date-fns';
+import { differenceInMinutes } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 import { subtractDuration } from './time-utils';
 
 export function createInitialRoomLayout(

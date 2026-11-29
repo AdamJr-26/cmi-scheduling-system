@@ -14,6 +14,13 @@ const nextConfig = {
   //   largePageDataBytes: 128 * 1000000
   // }
   // webpack5: true,
+  // Node-only modules resolve to an empty stub in browser bundles.
+  turbopack: {
+    resolveAlias: {
+      fs: { browser: './src/lib/shims/empty.js' },
+      child_process: { browser: './src/lib/shims/empty.js' },
+    },
+  },
   webpack: (config) => {
     config.resolve.fallback = { fs: false, child_process: false };
 

@@ -196,7 +196,7 @@ class Teacher extends Model {
         // get teacher
         {
           $match: {
-            _id: mongoose.Types.ObjectId(teacher_id),
+            _id: new mongoose.Types.ObjectId(teacher_id),
           },
         },
         {

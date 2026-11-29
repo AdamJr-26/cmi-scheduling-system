@@ -1,11 +1,13 @@
 import GridLayout, { WidthProvider } from 'react-grid-layout';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { parse, format, areIntervalsOverlapping } from 'date-fns';
+import { format, areIntervalsOverlapping } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 import useSchedulerStore from '@/stores/useSchedulerStore';
 import { MdRemove, MdMergeType, MdCallSplit } from 'react-icons/md';
 import classNames from 'classnames';
+import _ from 'lodash';
 import { nanoid } from 'nanoid';
-import { shallow } from 'zustand/shallow';
+import { useShallow } from 'zustand/react/shallow';
 import { ImageWithFallback } from '../Misc';
 import { createTimePairs } from '@/utils/time-utils';
 import {
@@ -25,6 +27,10 @@ import { SchedulerLayoutItemButton } from '../Buttons';
 import { Confirmation } from '../Modals';
 import { toast } from 'react-hot-toast';
 
+// Created once: making it inside the component would remount the grid on
+// every render.
+const ResponsiveGridLayout = WidthProvider(GridLayout);
+
 export default function Scheduler({
   startTime = '1:00 AM',
   endTime = '12:00 AM',
@@ -32,8 +38,6 @@ export default function Scheduler({
   roomData,
   semester = '',
 }) {
-  //   const ResponsiveGridLayout = WidthProvider(GridLayout);
-  const ResponsiveGridLayout = useMemo(() => WidthProvider(GridLayout), []);
   const [layout, setLayout] = useState([]);
   const [isDraggingFromOutside, setIsDraggingFromOutside] = useState(false);
   // const [subjectsData, setSubjectsData] = useState([]);
@@ -69,7 +73,8 @@ export default function Scheduler({
     setHoveredMergeable,
     hoveredMergeable,
   } = useSchedulerStore(
-    useCallback(
+    useShallow(
+      useCallback(
       (state) => ({
         course: state.course,
         courseSubjects: state.courseSubjects,
@@ -90,9 +95,8 @@ export default function Scheduler({
         roomsSubjScheds: state.roomsSubjScheds,
         setSubjectsData: state.setSubjectsData,
       }),
-      []
-    ),
-    shallow
+      [])
+    )
   );
 
   // memos
@@ -375,7 +379,9 @@ export default function Scheduler({
 
   //effects
 
-  //for setting initial layout
+  //for setting initial layout (runs once on mount, from store data)
+  /* eslint-disable react-hooks/set-state-in-effect -- one-time layout setup and
+     syncing drag restrictions with the shared scheduler store */
   useEffect(() => {
     //get the existing room layout
     const existingRoomLayout = roomsSubjSchedsLayouts.find(
@@ -409,6 +415,7 @@ export default function Scheduler({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [draggingSubject]
   );
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   //for changing subject scheds
   useEffect(

@@ -14,7 +14,7 @@ class Schedule extends Model {
         return {
           updateOne: {
             filter: {
-              _id: schedule._id ? schedule._id : mongoose.Types.ObjectId(),
+              _id: schedule._id ? schedule._id : new mongoose.Types.ObjectId(),
               teacher: schedule.teacher,
               subject: schedule.subject,
               course: schedule.course,
@@ -158,9 +158,9 @@ class Schedule extends Model {
     try {
       const filtersForSchedules = schedules.map((schedule) => {
         return {
-          teacher: mongoose.Types.ObjectId(schedule.teacher),
-          subject: mongoose.Types.ObjectId(schedule.subject),
-          course: mongoose.Types.ObjectId(schedule.course),
+          teacher: new mongoose.Types.ObjectId(schedule.teacher),
+          subject: new mongoose.Types.ObjectId(schedule.subject),
+          course: new mongoose.Types.ObjectId(schedule.course),
           semester: schedule.semester,
           yearSec: {
             year: schedule.yearSec.year,
@@ -308,11 +308,11 @@ class Schedule extends Model {
         };
       } else if (teacher) {
         matchBy = {
-          teacher: mongoose.Types.ObjectId(teacher),
+          teacher: new mongoose.Types.ObjectId(teacher),
         };
       } else if (course && year && section) {
         matchBy = {
-          course: mongoose.Types.ObjectId(course),
+          course: new mongoose.Types.ObjectId(course),
           yearSec: {
             year: parseInt(year),
             section: section,

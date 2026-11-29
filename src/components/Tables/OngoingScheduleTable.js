@@ -4,6 +4,7 @@ import TimeProgress from '../Misc/TimeProgress';
 import TeacherTypeBadge from '../Misc/TeacherTypeBadge';
 import { ImageWithFallback } from '../Misc';
 import classNames from 'classnames';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function OngoingScheduleTable({ data }) {
   const columns = useMemo(
@@ -41,13 +42,13 @@ export default function OngoingScheduleTable({ data }) {
         {headerGroups.map((headerGroup, index) => (
           <tr
             key={index}
-            {...headerGroup.getHeaderGroupProps()}
+            {...withoutKey(headerGroup.getHeaderGroupProps())}
             className="border-b border-gray-300"
           >
             {headerGroup.headers.map((column, index) => (
               <th
                 key={index}
-                {...column.getHeaderProps()}
+                {...withoutKey(column.getHeaderProps())}
                 className="px-4 py-3"
               >
                 {column.render('Header')}
@@ -62,7 +63,7 @@ export default function OngoingScheduleTable({ data }) {
           return (
             <tr
               key={index}
-              {...row.getRowProps()}
+              {...withoutKey(row.getRowProps())}
               className="border-b border-gray-200"
             >
               {row.cells.map((cell, index) => {
@@ -70,7 +71,7 @@ export default function OngoingScheduleTable({ data }) {
                   return (
                     <td
                       key={index}
-                      {...cell.getCellProps()}
+                      {...withoutKey(cell.getCellProps())}
                       className="min-w-[200px] max-w-[250px] px-4 py-3"
                     >
                       <div className="flex items-center gap-4">
@@ -92,7 +93,7 @@ export default function OngoingScheduleTable({ data }) {
                 return (
                   <td
                     key={index}
-                    {...cell.getCellProps()}
+                    {...withoutKey(cell.getCellProps())}
                     className={classNames('px-4 py-3', {
                       uppercase:
                         cell.column.Header == 'Subject' ||

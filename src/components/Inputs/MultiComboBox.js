@@ -174,7 +174,7 @@ export default function MultiComboBox({
           alt="teacher image"
           width={42}
           height={42}
-          fallbackSrc="/images/teachers/default.jpg"
+          fallbackSrc="/images/default-teacher.jpg"
           className="aspect-square flex-shrink-0 overflow-hidden rounded-full object-cover"
         />
         <div className="flex w-full flex-col overflow-hidden">

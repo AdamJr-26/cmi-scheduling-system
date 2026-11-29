@@ -1,8 +1,10 @@
 import { useTable } from 'react-table';
 import { useMemo, forwardRef } from 'react';
-import { parse, addMinutes, format } from 'date-fns';
+import { addMinutes, format } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 import { ImageWithFallback } from '../Misc';
 import classNames from 'classnames';
+import { withoutKey } from '@/utils/table-utils';
 
 const ScheduleTable = forwardRef(function ScheduleTable(
   {
@@ -195,9 +197,9 @@ const ScheduleTable = forwardRef(function ScheduleTable(
     return (
       <td
         key={cellIndex}
-        {...cell.getCellProps({
+        {...withoutKey(cell.getCellProps({
           rowSpan,
-        })}
+        }))}
         className={classNames(
           'relative min-w-[150px] overflow-hidden border-2 border-indigo-300 bg-indigo-50 text-center text-sm'
           // 'z-10 before:absolute before:inset-0 before:h-full before:w-full before:bg-transparent'
@@ -281,13 +283,13 @@ const ScheduleTable = forwardRef(function ScheduleTable(
             {headerGroups.map((headerGroup, index) => (
               <tr
                 key={index}
-                {...headerGroup.getHeaderGroupProps()}
+                {...withoutKey(headerGroup.getHeaderGroupProps())}
                 className="border border-gray-300"
               >
                 {headerGroup.headers.map((column, index) => (
                   <th
                     key={index}
-                    {...column.getHeaderProps()}
+                    {...withoutKey(column.getHeaderProps())}
                     className="border border-gray-300 px-4 py-3"
                   >
                     {column.render('Header')}
@@ -336,7 +338,7 @@ const ScheduleTable = forwardRef(function ScheduleTable(
               return (
                 <tr
                   key={rowIndex}
-                  {...row.getRowProps()}
+                  {...withoutKey(row.getRowProps())}
                   className="h-[40px] max-h-[40px] border border-gray-300"
                 >
                   {row.cells.map((cell, cellIndex) => {
@@ -344,7 +346,7 @@ const ScheduleTable = forwardRef(function ScheduleTable(
                       return (
                         <td
                           key={cellIndex}
-                          {...cell.getCellProps()}
+                          {...withoutKey(cell.getCellProps())}
                           className={`h-[40px] max-h-[40px] border border-gray-300 text-center text-xs`}
                         >
                           <div
@@ -376,7 +378,7 @@ const ScheduleTable = forwardRef(function ScheduleTable(
                         return span && span.spanToRow > rowIndex ? null : (
                           <td
                             key={cellIndex}
-                            {...cell.getCellProps()}
+                            {...withoutKey(cell.getCellProps())}
                             className={`min-w-[150px] border border-gray-300 px-4 py-3 text-center text-xs`}
                           ></td>
                         );

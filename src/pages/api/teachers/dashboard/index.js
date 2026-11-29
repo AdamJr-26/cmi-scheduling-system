@@ -1,15 +1,7 @@
 import teacher from '@/lib/model/data-access/Teacher';
 import schedule from '@/lib/model/data-access/Schedule';
-import {
-  parse,
-  isBefore,
-  isAfter,
-  isEqual,
-  format,
-  parseISO,
-  startOfWeek,
-  getDay,
-} from 'date-fns';
+import { isBefore, isAfter, isEqual, format, parseISO, startOfWeek, getDay } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 import { successResponse, errorResponse } from '@/utils/response.utils';
 
 export const handler = async (req, res) => {
@@ -55,7 +47,10 @@ export const handler = async (req, res) => {
           false;
         }
       });
-      //   console.log('scheds', scheds);
+      // teacherStatus() returns no rows when there are no teachers yet.
+      if (!data.length) {
+        data.push({ partTime: 0, fullTime: 0, unscheduled: 0, total: 0 });
+      }
       data[0]['currentSchedules'] = scheds;
 
       return successResponse(req, res, data);
@@ -63,5 +58,6 @@ export const handler = async (req, res) => {
       return errorResponse(req, res, error.message, 400, error.name);
     }
   }
+  return errorResponse(req, res, 'Method not allowed', 405, 'MethodNotAllowed');
 };
 export default handler;

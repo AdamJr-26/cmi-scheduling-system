@@ -4,19 +4,19 @@ import useSchedulerStore from '@/stores/useSchedulerStore';
 import { toast } from 'react-hot-toast';
 import { useState, useCallback, useEffect } from 'react';
 import { MdSearch } from 'react-icons/md';
-import { shallow } from 'zustand/shallow';
+import { useShallow } from 'zustand/react/shallow';
 import { PopupLoader } from '../Loaders';
 
 export default function RoomSelector({ onSelectClose, filter, semester }) {
   const { selectedRooms, setSelectedRooms } = useSchedulerStore(
-    useCallback(
+    useShallow(
+      useCallback(
       (state) => ({
         selectedRooms: state.selectedRooms,
         setSelectedRooms: state.setSelectedRooms,
       }),
-      []
-    ),
-    shallow
+      [])
+    )
   );
   const [isLoading, setIsLoading] = useState(false);
   const [inputValue, setInputValue] = useState('');

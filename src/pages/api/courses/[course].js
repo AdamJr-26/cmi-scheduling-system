@@ -48,16 +48,19 @@ export const handler = async (req, res) => {
       return errorResponse(req, res, error.message, 400, error);
     }
   }
-  if ((req.method === 'GET', p === 'basic')) {
+  if (req.method === 'GET' && p === 'basic') {
     try {
       const { course } = req.query;
 
-      const data = await Course.courseYearSecInfo({ course });
+      const data = await Course.courseYearSecInfo({
+        course: course.toLowerCase(),
+      });
       return successResponse(req, res, data);
     } catch (error) {
       return errorResponse(req, res, error.message, 400, error);
     }
   }
+  return errorResponse(req, res, 'Method not allowed', 405, 'MethodNotAllowed');
 };
 
 export default handler;

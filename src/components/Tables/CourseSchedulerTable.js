@@ -14,6 +14,7 @@ import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import CourseSchedulerYearSecTable from './CourseSchedulerYearSecTable';
 import { SpinnerLoader } from '../Loaders';
 import { SearchForm } from '../Forms';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function CourseSchedulerTable({ type }) {
   const [searchValue, setSearchValue] = useState('');
@@ -111,13 +112,13 @@ export default function CourseSchedulerTable({ type }) {
                 {headerGroups.map((headerGroup, index) => (
                   <tr
                     key={index}
-                    {...headerGroup.getHeaderGroupProps()}
+                    {...withoutKey(headerGroup.getHeaderGroupProps())}
                     className="border-b border-gray-300"
                   >
                     {headerGroup.headers.map((column, columnIndex) => (
                       <th
                         key={columnIndex}
-                        {...column.getHeaderProps()}
+                        {...withoutKey(column.getHeaderProps())}
                         className={classNames(
                           'bg-ship-gray-50 px-4 py-3 first:rounded-tl-lg last:rounded-tr-lg',
                           {
@@ -142,7 +143,7 @@ export default function CourseSchedulerTable({ type }) {
                     <React.Fragment key={index}>
                       <tr
                         key={index}
-                        {...row.getRowProps()}
+                        {...withoutKey(row.getRowProps())}
                         {...row.getToggleRowExpandedProps({ title: '' })}
                         //   onClick={() =>
                         //     router.push(
@@ -169,7 +170,7 @@ export default function CourseSchedulerTable({ type }) {
                               <td
                                 key={index}
                                 className="text-center"
-                                {...cell.getCellProps()}
+                                {...withoutKey(cell.getCellProps())}
                               >
                                 <div className="flex items-center justify-center">
                                   <div className="h-[24px] w-[24px] rounded-full bg-white">
@@ -192,7 +193,7 @@ export default function CourseSchedulerTable({ type }) {
                             return (
                               <td
                                 key={index}
-                                {...cell.getCellProps()}
+                                {...withoutKey(cell.getCellProps())}
                                 className={classNames('p-4', {
                                   'whitespace-nowrap font-semibold uppercase':
                                     index == 1,

@@ -59,11 +59,15 @@ export default function TeacherForm({
       });
 
       const result = await res.json();
+      // POST sends the error as { name }, PATCH sends the name as a string.
+      const errorName = result?.error?.name ?? result?.error;
       if (result && result.success) {
         toast.success(initialData ? 'Teacher updated' : 'Teacher Added');
         onAfterSubmit();
-      } else if (!result.success && result?.error?.name == 'TeacherIdError') {
+      } else if (errorName == 'TeacherIdError') {
         teacherFormik.setFieldError('teacherId', 'ID is already in use');
+      } else {
+        toast.error(`Can't ${initialData ? 'update' : 'add'} teacher`);
       }
 
       setIsLoading(false);

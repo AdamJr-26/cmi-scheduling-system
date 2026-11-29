@@ -1,5 +1,11 @@
 import mongoose from 'mongoose';
+import { aggregatePaginate } from 'mongoose-aggregate-paginate-v2';
 import MongoConnect from './mongo-connect/MongoConnect';
+
+// mongoose-aggregate-paginate-v2 >=1.1 hoists every $match stage in front of
+// the rest of the pipeline when useFacet is on. Our search pipelines $match on
+// fields created by an earlier $addFields, so keep the pipeline order intact.
+aggregatePaginate.options = { useFacet: false };
 // import schema from "./schema";
 import room from './schema/room-schema';
 import teacher from './schema/teacher-schema';

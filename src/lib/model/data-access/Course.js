@@ -253,7 +253,7 @@ class Course extends Model {
       const pipeline = [
         {
           $match: {
-            _id: mongoose.Types.ObjectId(course_id),
+            _id: new mongoose.Types.ObjectId(course_id),
           },
         },
         { $unwind: '$yearSections' },
@@ -379,6 +379,8 @@ class Course extends Model {
                         },
                       },
                     },
+                    // filter first: only sections that have this subject need their schedules
+                    { $match: { isSectionHasTheSubject: true } },
                     // lookup for schedules by teacher, subject, course, semester, year, section
                     {
                       $lookup: {

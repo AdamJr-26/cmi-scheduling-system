@@ -1,7 +1,7 @@
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import ScheduleTable from './ScheduleTable';
 import { useMemo, useState } from 'react';
-import ReactToPrint from 'react-to-print';
+import { useReactToPrint } from 'react-to-print';
 import { MdDownload, MdEdit } from 'react-icons/md';
 import { ActionButton } from '../Buttons';
 import resolveConfig from 'tailwindcss/resolveConfig';
@@ -25,6 +25,10 @@ export default function PerSemScheduleTable({
   const firstSemTableRef = useRef();
   const secondSemTableRef = useRef();
   const summerSemTableRef = useRef();
+  const print = useReactToPrint({
+    pageStyle:
+      '@page { size: landscape; } @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }',
+  });
 
   //fetch func here for getting all the perSemSchedules
   const {
@@ -82,24 +86,22 @@ export default function PerSemScheduleTable({
                   }
                 />
               )}
-              <ReactToPrint
-                trigger={() => (
-                  <ActionButton
-                    icon={<MdDownload size={16} className="text-white" />}
-                    buttonColor={theme.colors.primary[400]}
-                    toolTipId="export"
-                    toolTipContent="Export"
-                  />
-                )}
-                content={() => {
-                  if (activeTab == tabs[0]) {
-                    return firstSemTableRef?.current;
-                  } else if (activeTab == tabs[1]) {
-                    return secondSemTableRef?.current;
-                  } else if (activeTab == tabs[2]) {
-                    return summerSemTableRef?.current;
-                  }
-                }}
+              <ActionButton
+                icon={<MdDownload size={16} className="text-white" />}
+                buttonColor={theme.colors.primary[400]}
+                toolTipId="export"
+                toolTipContent="Export"
+                onClick={() =>
+                  print(() => {
+                    if (activeTab == tabs[0]) {
+                      return firstSemTableRef?.current;
+                    } else if (activeTab == tabs[1]) {
+                      return secondSemTableRef?.current;
+                    } else if (activeTab == tabs[2]) {
+                      return summerSemTableRef?.current;
+                    }
+                  })
+                }
               />
             </div>
           </div>

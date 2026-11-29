@@ -1,5 +1,5 @@
 import useDateTime from '@/hooks/useDateTime';
-import format from 'date-fns/format';
+import { format } from 'date-fns';
 import Wave from 'react-wavify';
 import { motion } from 'framer-motion';
 import resolveConfig from 'tailwindcss/resolveConfig';

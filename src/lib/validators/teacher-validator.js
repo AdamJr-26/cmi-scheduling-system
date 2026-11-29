@@ -1,5 +1,6 @@
 import * as yup from 'yup';
-import { differenceInHours, parse, isAfter } from 'date-fns';
+import { differenceInHours, isAfter } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 
 function hasHourGap(startTime, endTime) {
   const start = parse(startTime, 'HH:mm', new Date());

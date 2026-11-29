@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { parse, differenceInMilliseconds } from 'date-fns';
+import { differenceInMilliseconds } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 
 export default function TimeProgress({ start = '', end = '' }) {
   const startTime = parse(start, 'hh:mm a', new Date());

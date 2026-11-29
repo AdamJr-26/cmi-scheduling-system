@@ -105,7 +105,7 @@ class Subject extends Model {
       const pipeline = [
         {
           $match: {
-            _id: mongoose.Types.ObjectId(subject_id),
+            _id: new mongoose.Types.ObjectId(subject_id),
           },
         },
         {

@@ -14,6 +14,7 @@ import { CourseForm, SearchForm } from '../Forms';
 import { PopupLoader } from '../Loaders';
 import { toast } from 'react-hot-toast';
 import { SpinnerLoader } from '../Loaders';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function CourseTable({ type }) {
   const { theme } = resolveConfig(tailwindConfig);
@@ -172,13 +173,13 @@ export default function CourseTable({ type }) {
               {headerGroups.map((headerGroup, index) => (
                 <tr
                   key={index}
-                  {...headerGroup.getHeaderGroupProps()}
+                  {...withoutKey(headerGroup.getHeaderGroupProps())}
                   className="border-b border-gray-300"
                 >
                   {headerGroup.headers.map((column, index) => (
                     <th
                       key={index}
-                      {...column.getHeaderProps()}
+                      {...withoutKey(column.getHeaderProps())}
                       className="bg-ship-gray-50 px-4 py-3 first:rounded-tl-lg last:rounded-tr-lg "
                     >
                       {column.render('Header')}
@@ -194,7 +195,7 @@ export default function CourseTable({ type }) {
                   <React.Fragment key={row.original._id}>
                     <tr
                       // key={row.original._id}
-                      {...row.getRowProps()}
+                      {...withoutKey(row.getRowProps())}
                       onClick={() =>
                         router.push(
                           `/courses/${row.allCells[0].value.toLowerCase()}`
@@ -213,7 +214,7 @@ export default function CourseTable({ type }) {
                         return (
                           <td
                             key={index}
-                            {...cell.getCellProps()}
+                            {...withoutKey(cell.getCellProps())}
                             className={classNames('p-4', {
                               'whitespace-nowrap font-semibold uppercase':
                                 index == 0,

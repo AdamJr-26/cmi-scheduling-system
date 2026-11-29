@@ -4,7 +4,8 @@ import imageUploadLocal, { deleteImageLocal } from '@/utils/image.upload.local';
 import { successResponse, errorResponse } from '@/utils/response.utils';
 import mongoose from 'mongoose';
 import subject from '@/lib/model/data-access/Subject';
-import { parse, isBefore, isAfter, isEqual, format, parseISO } from 'date-fns';
+import { isBefore, isAfter, isEqual, format, parseISO } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 export const handler = async (req, res) => {
   if (req.method === 'POST') {
     const { image, firstName, ...payload } = req.body;
@@ -15,7 +16,7 @@ export const handler = async (req, res) => {
       category: 'teachers',
       id: _id,
     });
-    if (filePath && !uploadError) {
+    if (!uploadError) {
       try {
         const data = await teacher.createTeacher({
           image: filePath,
@@ -49,7 +50,7 @@ export const handler = async (req, res) => {
 
       const data = await teacher.deleteTeacher({ id });
       // delete image if teacher is deleted
-      if (data.length) {
+      if (data?.image) {
         await deleteImageLocal({
           image: data.image,
           category: 'teachers',
@@ -207,6 +208,7 @@ export const handler = async (req, res) => {
       return errorResponse(req, res, error.message, 400, error.name);
     }
   }
+  return errorResponse(req, res, 'Method not allowed', 405, 'MethodNotAllowed');
 };
 
 export default handler;

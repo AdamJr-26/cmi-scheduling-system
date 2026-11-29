@@ -19,6 +19,7 @@ import { TeacherForm } from '../Forms';
 import { Modal, Confirmation } from '../Modals';
 import { PopupLoader } from '../Loaders';
 import { toast } from 'react-hot-toast';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function TeacherTable({ data, mutate = () => {} }) {
   const { theme } = resolveConfig(tailwindConfig);
@@ -210,13 +211,13 @@ export default function TeacherTable({ data, mutate = () => {} }) {
           {headerGroups.map((headerGroup, index) => (
             <tr
               key={index}
-              {...headerGroup.getHeaderGroupProps()}
+              {...withoutKey(headerGroup.getHeaderGroupProps())}
               className="border-b border-gray-300"
             >
               {headerGroup.headers.map((column, index) => (
                 <th
                   key={index}
-                  {...column.getHeaderProps()}
+                  {...withoutKey(column.getHeaderProps())}
                   className="bg-ship-gray-50 px-4 py-3 first:rounded-tl-lg last:rounded-tr-lg "
                 >
                   {column.render('Header')}
@@ -232,7 +233,7 @@ export default function TeacherTable({ data, mutate = () => {} }) {
               <React.Fragment key={rowIndex}>
                 <tr
                   key={rowIndex}
-                  {...row.getRowProps()}
+                  {...withoutKey(row.getRowProps())}
                   {...row.getToggleRowExpandedProps({ title: '' })}
                   className={classNames(
                     'cursor-pointer border-y border-gray-200 transition-colors hover:bg-primary-50',
@@ -246,7 +247,7 @@ export default function TeacherTable({ data, mutate = () => {} }) {
                     return (
                       <td
                         key={index}
-                        {...cell.getCellProps()}
+                        {...withoutKey(cell.getCellProps())}
                         className={classNames('p-4', {
                           'whitespace-nowrap font-semibold uppercase':
                             index == 1,

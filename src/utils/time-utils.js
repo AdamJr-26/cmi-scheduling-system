@@ -1,4 +1,5 @@
-import { parse, format, addMinutes, differenceInMinutes } from 'date-fns';
+import { format, addMinutes, differenceInMinutes } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 
 export function subtractDuration(
   duration = { hours: 0, minutes: 0 },

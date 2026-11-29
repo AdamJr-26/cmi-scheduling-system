@@ -1,19 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 
 export default function ImageWithFallback({ src, fallbackSrc, alt, ...rest }) {
-  // const [imgSrc, setImgSrc] = useState(src);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    setError(null);
-  }, [src]);
+  // Remember which src failed so a new src gets a fresh attempt.
+  const [failedSrc, setFailedSrc] = useState(null);
+  const showFallback = !src || failedSrc === src;
 
   return (
     <Image
       alt={alt}
-      src={!error ? src : fallbackSrc}
-      onError={setError}
+      src={showFallback ? fallbackSrc : src}
+      onError={() => setFailedSrc(src)}
       {...rest}
     />
   );

@@ -33,6 +33,7 @@ export default function ImagePicker({ label, infoMessage, ...props }) {
         {meta.value && !errors.length && !meta.error ? (
           <Image
             fill
+            sizes="120px"
             src={meta.value}
             alt="profile image"
             className="object-cover"

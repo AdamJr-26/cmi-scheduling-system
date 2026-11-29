@@ -234,6 +234,8 @@ class Room extends Model {
                               },
                             },
                           },
+                          // filter first: only sections that have this subject need their schedules
+                          { $match: { isSectionHasTheSubject: true } },
                           // lookup for schedules by teacher, subject, course, semester, year, section
                           {
                             $lookup: {
@@ -616,6 +618,8 @@ class Room extends Model {
                               },
                             },
                           },
+                          // filter first: only sections that have this subject need their schedules
+                          { $match: { isSectionHasTheSubject: true } },
                           // lookup for schedules by teacher, subject, course, semester, year, section
                           {
                             $lookup: {

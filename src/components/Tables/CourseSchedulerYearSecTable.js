@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import React from 'react';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function CourseSchedulerYearSecTable({
   data,
@@ -49,13 +50,13 @@ export default function CourseSchedulerYearSecTable({
           {headerGroups.map((headerGroup, index) => (
             <tr
               key={index}
-              {...headerGroup.getHeaderGroupProps()}
+              {...withoutKey(headerGroup.getHeaderGroupProps())}
               className="border-y border-gray-300"
             >
               {headerGroup.headers.map((column, index) => (
                 <th
                   key={index}
-                  {...column.getHeaderProps()}
+                  {...withoutKey(column.getHeaderProps())}
                   className="px-4 py-2 text-center"
                 >
                   {column.render('Header')}
@@ -71,7 +72,7 @@ export default function CourseSchedulerYearSecTable({
               <React.Fragment key={index}>
                 <tr
                   key={index}
-                  {...row.getRowProps()}
+                  {...withoutKey(row.getRowProps())}
                   className={classNames(
                     'group cursor-pointer transition-colors hover:bg-gray-50'
                   )}
@@ -87,7 +88,7 @@ export default function CourseSchedulerYearSecTable({
                     return (
                       <td
                         key={index}
-                        {...cell.getCellProps()}
+                        {...withoutKey(cell.getCellProps())}
                         className="border-collapse border-y border-gray-200 p-4 text-center
                         first:rounded-l-lg first:border-l last:rounded-r-lg last:border-r"
                       >

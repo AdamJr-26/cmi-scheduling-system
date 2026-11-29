@@ -5,7 +5,36 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 Install [Node.js](https://nodejs.org/en)
 Install [VS Code](https://code.visualstudio.com/) or any code editor.
 
-# Setup for Development (MongoDB Atlas / Online)
+# Database
+
+The app reads its connection string from `MONGODB_URI` in `.env.local`.
+If it is not set, it connects to a local server at
+`mongodb://127.0.0.1:27017/cmi_scheduler_system`.
+
+- Local: install MongoDB Community Server (e.g. `winget install MongoDB.Server`); it runs as a Windows service on port 27017.
+- Atlas / online: put your connection string in `.env.local`:
+
+```bash
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/cmi_scheduler_system
+```
+
+## Sample data
+
+Fill an empty database with sample rooms, teachers, subjects, courses and
+1st-semester schedules:
+
+```bash
+npm run seed
+```
+
+To wipe the existing teachers, subjects, rooms, courses and schedules and
+start over with fresh sample data:
+
+```bash
+npm run seed -- --reset
+```
+
+# Setup for Development
 
 Navigate to the project folder and open a terminal then enter the following commands:
 

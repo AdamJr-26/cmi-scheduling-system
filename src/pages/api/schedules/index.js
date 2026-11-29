@@ -30,7 +30,7 @@ export const handler = async (req, res) => {
                       if (subjSched?.teacher === schedule?.teacher?._id) {
                         schedule_id = subjSched._id;
                       } else {
-                        schedule_id = mongoose.Types.ObjectId();
+                        schedule_id = new mongoose.Types.ObjectId();
                       }
                     }
                   }
@@ -256,5 +256,6 @@ export const handler = async (req, res) => {
       return errorResponse(req, res, error.message, 400, error.name);
     }
   }
+  return errorResponse(req, res, 'Method not allowed', 405, 'MethodNotAllowed');
 };
 export default handler;

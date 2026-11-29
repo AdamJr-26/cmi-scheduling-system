@@ -7,6 +7,7 @@ import resolveConfig from 'tailwindcss/resolveConfig';
 import tailwindConfig from 'tailwind.config';
 import React from 'react';
 import classNames from 'classnames';
+import { withoutKey } from '@/utils/table-utils';
 
 export default function YearSectionTable({ data }) {
   const { theme } = resolveConfig(tailwindConfig);
@@ -74,13 +75,13 @@ export default function YearSectionTable({ data }) {
         {headerGroups.map((headerGroup, index) => (
           <tr
             key={index}
-            {...headerGroup.getHeaderGroupProps()}
+            {...withoutKey(headerGroup.getHeaderGroupProps())}
             className="border-b border-gray-300"
           >
             {headerGroup.headers.map((column, index) => (
               <th
                 key={index}
-                {...column.getHeaderProps()}
+                {...withoutKey(column.getHeaderProps())}
                 className="px-4 py-3"
               >
                 {column.render('Header')}
@@ -96,7 +97,7 @@ export default function YearSectionTable({ data }) {
             <React.Fragment key={index}>
               <tr
                 key={index}
-                {...row.getRowProps()}
+                {...withoutKey(row.getRowProps())}
                 {...row.getToggleRowExpandedProps({ title: '' })}
                 className={classNames(
                   'cursor-pointer border-y border-gray-200 transition-colors',
@@ -110,7 +111,7 @@ export default function YearSectionTable({ data }) {
                   return (
                     <td
                       key={index}
-                      {...cell.getCellProps()}
+                      {...withoutKey(cell.getCellProps())}
                       className={classNames('p-4', {
                         'w-[50px]':
                           index == 0 || index == row.allCells.length - 1,

@@ -2,23 +2,18 @@ import React from 'react';
 import ImageWithFallback from './ImageWithFallback';
 import useSchedulerStore from '@/stores/useSchedulerStore';
 import TeacherTypeBadge from './TeacherTypeBadge';
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import classNames from 'classnames';
-import { parse, differenceInMinutes } from 'date-fns';
+import { differenceInMinutes } from 'date-fns';
+import { parse } from '@/utils/date-parse';
 import { MdCheck, MdMergeType } from 'react-icons/md';
 import { subtractDuration } from '@/utils/time-utils';
-import { shallow } from 'zustand/shallow';
+import { useShallow } from 'zustand/react/shallow';
 
 /**
  * Your Component
  */
 export default function DraggableSchedule({ data }) {
-  const [isDraggable, setIsDraggable] = useState(true);
-  const [isMerged, setIsMerged] = useState(false);
-  const [remainingTime, setRemainingTime] = useState({
-    hours: data.units,
-    minutes: 0,
-  });
   //stores
   const {
     subjectScheds,
@@ -27,7 +22,8 @@ export default function DraggableSchedule({ data }) {
     course,
     subjectsData,
   } = useSchedulerStore(
-    useCallback(
+    useShallow(
+      useCallback(
       (state) => ({
         course: state.course,
         subjectScheds: state.subjectScheds,
@@ -35,9 +31,8 @@ export default function DraggableSchedule({ data }) {
         hoveredMergeable: state.hoveredMergeable,
         subjectsData: state.subjectsData,
       }),
-      []
-    ),
-    shallow
+      [])
+    )
   );
 
   const assignedCourses = useMemo(
@@ -48,66 +43,53 @@ export default function DraggableSchedule({ data }) {
     [subjectsData, data]
   );
 
-  useEffect(() => {
-    setIsMerged(
+  const isMerged = useMemo(
+    () =>
       assignedCourses?.length > 1 &&
-        assignedCourses.some(
-          (assignedCourse) =>
-            assignedCourse.code == course.code &&
-            assignedCourse.year == course.year &&
-            assignedCourse.section == course.section
-        )
-        ? true
-        : false
-    );
-  }, [assignedCourses, course]);
+      assignedCourses.some(
+        (assignedCourse) =>
+          assignedCourse.code == course.code &&
+          assignedCourse.year == course.year &&
+          assignedCourse.section == course.section
+      ),
+    [assignedCourses, course]
+  );
 
-  useEffect(() => {
-    if (data?.teacher) {
-      const subject = subjectScheds.find(
-        (subj) => subj.subject.code == data.code
-      );
-      const isTheTeacher = subject?.teacher?._id == data?.teacher?._id;
-
-      if (subject && !isTheTeacher) {
-        setIsDraggable(false);
-      } else {
-        let totalMinutesDuration = 0;
-        subject?.schedules?.forEach((sched) => {
-          sched.times.forEach((time) => {
-            const start = parse(time.start, 'hh:mm a', new Date());
-            const end = parse(time.end, 'hh:mm a', new Date());
-
-            totalMinutesDuration += differenceInMinutes(end, start);
-          });
-        });
-
-        const hoursDuration = Math.floor(totalMinutesDuration / 60);
-        const minutesDuration = totalMinutesDuration % 60;
-
-        const { hours, minutes } = subtractDuration(
-          { hours: data.units, minutes: 0 },
-          {
-            hours: hoursDuration,
-            minutes: minutesDuration,
-          }
-        );
-
-        setRemainingTime({
-          hours,
-          minutes,
-        });
-
-        if (hours <= 0 && minutes <= 0) {
-          setIsDraggable(false);
-        } else {
-          setIsDraggable(true);
-        }
-        // setIsDraggable(subject.isCompleted);
-      }
-    } else {
-      setIsDraggable(false);
+  // derived from the store: time left to schedule, and whether it can be dragged
+  const { isDraggable, remainingTime } = useMemo(() => {
+    const fullTime = { hours: data.units, minutes: 0 };
+    if (!data?.teacher) {
+      return { isDraggable: false, remainingTime: fullTime };
     }
+    const subject = subjectScheds.find(
+      (subj) => subj.subject.code == data.code
+    );
+    const isTheTeacher = subject?.teacher?._id == data?.teacher?._id;
+
+    // this subject is already scheduled under another teacher
+    if (subject && !isTheTeacher) {
+      return { isDraggable: false, remainingTime: fullTime };
+    }
+
+    let totalMinutesDuration = 0;
+    subject?.schedules?.forEach((sched) => {
+      sched.times.forEach((time) => {
+        const start = parse(time.start, 'hh:mm a', new Date());
+        const end = parse(time.end, 'hh:mm a', new Date());
+
+        totalMinutesDuration += differenceInMinutes(end, start);
+      });
+    });
+
+    const { hours, minutes } = subtractDuration(fullTime, {
+      hours: Math.floor(totalMinutesDuration / 60),
+      minutes: totalMinutesDuration % 60,
+    });
+
+    return {
+      isDraggable: !(hours <= 0 && minutes <= 0),
+      remainingTime: { hours, minutes },
+    };
   }, [subjectScheds, data]);
 
   return (
@@ -182,7 +164,7 @@ export default function DraggableSchedule({ data }) {
             width={36}
             height={36}
             draggable={false}
-            fallbackSrc="/images/teachers/default.jpg"
+            fallbackSrc="/images/default-teacher.jpg"
             className="aspect-square flex-shrink-0 overflow-hidden rounded-full object-cover"
           />
           <div className="flex flex-col overflow-hidden">

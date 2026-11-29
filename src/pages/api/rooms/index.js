@@ -41,6 +41,7 @@ export const handler = async (req, res) => {
       return errorResponse(req, res, error.message, 400, error.name);
     }
   }
+  return errorResponse(req, res, 'Method not allowed', 405, 'MethodNotAllowed');
 };
 
 export default handler;

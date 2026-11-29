@@ -1,7 +1,6 @@
 import { FormikProvider, Form, useFormik } from 'formik';
 import {
   InputField,
-  MultipleComboBoxExample,
   MultiComboBox,
   RadioSelect,
   RadioSelectItem,
@@ -48,12 +47,10 @@ export default function SubjectForm({
       if (result?.success) {
         toast.success(initialData ? 'Subject updated' : 'Subject added');
         onAfterSubmit();
-      } else if (!result?.success && result?.error) {
-        if (result?.error == 'SubjectCodeError') {
-          subjectFormik.setFieldError('code', result?.errorMessage);
-        } else {
-          toast.error(`Can't ${initialData ? 'update' : 'add'} subject`);
-        }
+      } else if (result?.error == 'SubjectCodeError') {
+        subjectFormik.setFieldError('code', result?.errorMessage);
+      } else {
+        toast.error(`Can't ${initialData ? 'update' : 'add'} subject`);
       }
       setIsLoading(false);
     } catch (error) {

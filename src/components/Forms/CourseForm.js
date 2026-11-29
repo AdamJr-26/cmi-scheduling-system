@@ -72,10 +72,8 @@ export default function CourseForm({
         console.log(result);
         toast.success(`Course ${initialData ? 'updated' : 'added'}`);
         onAfterSubmit();
-      } else if (!result?.success && result?.error) {
-        if (result?.error == 'CourseCodeError') {
-          courseFormik.setFieldError('code', result?.errorMessage);
-        }
+      } else if (result?.error == 'CourseCodeError') {
+        courseFormik.setFieldError('code', result?.errorMessage);
       } else {
         toast.error(`Can't ${initialData ? 'update' : 'add'} course`);
       }
@@ -265,12 +263,9 @@ export default function CourseForm({
                                   year:
                                     courseFormik.values.yearSections.length + 1,
                                   sectionCount: 1,
-                                  semesterSubjects: [
-                                    { semester: 1, subjects: [] },
-                                    { semester: 2, subjects: [] },
-                                    { semester: 'special', subjects: [] },
-                                    { semester: 'summer', subjects: [] },
-                                  ],
+                                  semesterSubjects: _.cloneDeep(
+                                    initialYearSections[0].semesterSubjects
+                                  ),
                                 })
                               }
                               icon={<MdAdd size={16} className="text-white" />}
@@ -289,6 +284,15 @@ export default function CourseForm({
               typeof courseFormik.errors.yearSections == 'string' && (
                 <p className="flex gap-1 text-sm text-danger-500">
                   {courseFormik.errors.yearSections}
+                </p>
+              )}
+            {/* errors inside a year/semester have no field of their own to show on */}
+            {courseFormik.submitCount > 0 &&
+              courseFormik.errors.yearSections &&
+              typeof courseFormik.errors.yearSections != 'string' && (
+                <p className="flex gap-1 text-sm text-danger-500">
+                  Some year or semester entries are invalid. Check the section
+                  counts and subjects.
                 </p>
               )}
           </div>

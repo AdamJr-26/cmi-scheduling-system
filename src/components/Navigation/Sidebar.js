@@ -43,6 +43,7 @@ export default function Sidebar() {
               src={'/logo/cmi.png'}
               alt="college of mary immaculate logo"
               fill
+              sizes="60px"
             />
           </div>
           <div

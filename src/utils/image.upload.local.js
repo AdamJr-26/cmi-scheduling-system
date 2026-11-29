@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-const bcrypt = require('bcrypt');
 
 export default async function imageUploadLocal({
   image,
@@ -9,6 +8,10 @@ export default async function imageUploadLocal({
   id,
 }) {
   try {
+    // no picture chosen: nothing to write, the UI shows the default avatar.
+    if (typeof image !== 'string' || !image.startsWith('data:image/')) {
+      return { filePath: '' };
+    }
     // remove the 'data:image'
     const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
     // decode the base64 to string data
@@ -25,10 +28,9 @@ export default async function imageUploadLocal({
     const fileName = `${id}.${ext}`;
     const publicPath = path.join(directoryPath, fileName);
 
-    // create the directory if it doesn't exist
-    // if (!fs.existsSync(directoryPath)) {
-    //   fs.mkdirSync(directoryPath, { recursive: true });
-    // }
+    // create the directory if it doesn't exist (it is gitignored, so a
+    // fresh clone won't have it)
+    fs.mkdirSync(directoryPath, { recursive: true });
 
     // write the binary data to file on disk
     fs.writeFileSync(publicPath, buffer);
@@ -41,9 +43,11 @@ export default async function imageUploadLocal({
 
 export async function deleteImageLocal({ image, category }) {
   try {
-    const directoryPath = path.join(process.cwd(), 'public');
-    const publicPath = path.join(directoryPath, image);
-    console.log('isImageExists', fs.existsSync(publicPath));
+    if (!image) return;
+    // only ever delete uploaded files inside public/images/<category>/
+    const categoryPath = path.join(process.cwd(), 'public', 'images', category);
+    const publicPath = path.join(process.cwd(), 'public', image);
+    if (!publicPath.startsWith(categoryPath + path.sep)) return;
     if (fs.existsSync(publicPath)) {
       fs.unlinkSync(publicPath);
     }

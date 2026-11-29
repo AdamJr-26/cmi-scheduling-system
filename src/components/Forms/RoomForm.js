@@ -36,10 +36,8 @@ export default function RoomForm({
       if (result?.success) {
         toast.success(`Room ${initialData ? 'updated' : 'added'}`);
         onAfterSubmit();
-      } else if (!result?.success && result?.error) {
-        if (result?.error == 'RoomCodeError') {
-          roomFormik.setFieldError('code', result?.errorMessage);
-        }
+      } else if (result?.error == 'RoomCodeError') {
+        roomFormik.setFieldError('code', result?.errorMessage);
       } else {
         toast.error(`Can't ${initialData ? 'update' : 'add'} room`);
       }

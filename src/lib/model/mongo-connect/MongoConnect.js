@@ -1,28 +1,21 @@
 import mongoose from 'mongoose';
 
+// Set MONGODB_URI in .env.local (e.g. an Atlas connection string).
+// Falls back to a MongoDB server running on this machine.
+const DEFAULT_MONGODB_URI = 'mongodb://127.0.0.1:27017/cmi_scheduler_system';
+
 class MongoConnect {
   constructor() {
-    const DB_NAME = process.env.DB_NAME;
-    const DB_HOST = process.env.DB_HOST;
-    const DB_PORT = process.env.DB_PORT;
-
-    this.MONGODB_URI = `mongodb+srv://admin:${process.env.DB_PASSWORD}@cluster0.vsdkxrp.mongodb.net/${DB_NAME}?retryWrites=true&w=majority`;
-    this.MONGODB_URI_LOCAL = `mongodb://${process.env.DB_HOST}:${process.env.DB_PORT}/cmi_scheduler_system`;
+    this.MONGODB_URI = process.env.MONGODB_URI || DEFAULT_MONGODB_URI;
   }
   connect() {
     mongoose
-      .connect(this.MONGODB_URI, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-      })
+      .connect(this.MONGODB_URI)
       .then(() => {
         console.log('[MONGODB] : connected--------------------');
       })
       .catch((error) => {
         console.error(`[MONGODB] :  ${error}`);
-      })
-      .catch((error) => {
-        console.log(`Mongoose are failed to connect ${error}`);
       });
   }
 }

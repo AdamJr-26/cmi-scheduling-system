@@ -15,7 +15,7 @@ import { Scrollbars } from 'react-custom-scrollbars-2';
 import { SquareButton, Button } from '@/components/Buttons';
 import { Confirmation } from '@/components/Modals';
 import { useRouter } from 'next/router';
-import { shallow } from 'zustand/shallow';
+import { useShallow } from 'zustand/react/shallow';
 import { FullPageLoader, PopupLoader } from '@/components/Loaders';
 import _ from 'lodash';
 import { toast } from 'react-hot-toast';
@@ -45,7 +45,8 @@ export default function Schedule() {
     setOldSchedsData,
     reset,
   } = useSchedulerStore(
-    useCallback(
+    useShallow(
+      useCallback(
       (state) => ({
         course: state.course,
         subjectsData: state.subjectsData,
@@ -66,9 +67,8 @@ export default function Schedule() {
         setRoomSubjSchedsLayout: state.setRoomSubjSchedsLayout,
         reset: state.reset,
       }),
-      []
-    ),
-    shallow
+      [])
+    )
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
@@ -197,6 +197,8 @@ export default function Schedule() {
 
   useEffect(() => {
     // const rooms = roomsSubjSchedsLayouts.map((room) => room.roomId);
+    // formData is also replaced by the submit/reset handlers, so it stays state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormData({
       course,
       roomSchedules: roomsSubjScheds,
