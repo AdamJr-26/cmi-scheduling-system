@@ -37,8 +37,8 @@ export const handler = async (req, res) => {
     try {
       // const limit = 2;
       // const page = 1;
-      const { limit, page } = req.query;
-      const data = await teacher.getTeacherPaginate({ limit, page });
+      const { limit, page, type, scheduled } = req.query;
+      const data = await teacher.getTeacherPaginate({ limit, page, type, scheduled });
       return successResponse(req, res, data);
     } catch (error) {
       return errorResponse(req, res, error.message, 400, error.name);

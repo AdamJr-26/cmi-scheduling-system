@@ -2,12 +2,16 @@ import Head from 'next/head';
 import { MainLayout } from '@/components/Layouts';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import { useState } from 'react';
+import { MdEditCalendar } from 'react-icons/md';
 import { CourseSchedulerTable } from '@/components/Tables';
-import { SearchForm } from '@/components/Forms';
+import { AutoScheduleModal } from '@/components/Modals';
+import { Button } from '@/components/Buttons';
+import { SchedulerStatus } from '@/components/Cards/PageStatus';
 
 export default function Schedules() {
   const tabs = ['college', 'SHS'];
   const [activeTab, setActiveTab] = useState(tabs[0]);
+  const [isAutoOpen, setIsAutoOpen] = useState(false);
   return (
     <>
       <Head>
@@ -16,12 +20,17 @@ export default function Schedules() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
+      <AutoScheduleModal
+        isOpen={isAutoOpen}
+        onClose={() => setIsAutoOpen(false)}
+      />
       <div className="flex w-full flex-col gap-6 p-6">
+        <SchedulerStatus />
         <Tabs
           className="flex flex-col"
           onSelect={(index) => setActiveTab(tabs[index])}
         >
-          <div className="mb-4 flex items-center gap-4">
+          <div className="mb-4 flex flex-wrap items-center gap-4">
             <TabList className="scrollbar-hide flex w-fit gap-2 overflow-x-auto">
               <Tab selectedClassName="tab-active" className="tab">
                 College
@@ -30,6 +39,16 @@ export default function Schedules() {
                 Senior High
               </Tab>
             </TabList>
+            <div className="ml-auto flex items-center gap-3">
+              <p className="hidden text-sm text-gray-500 md:block">
+                Fill missing classes for you, then adjust by hand.
+              </p>
+              <Button small onClick={() => setIsAutoOpen(true)}>
+                <span className="group/auto flex items-center gap-1">
+                  <MdEditCalendar size={18} className="group-hover/auto:animate-sparkle" /> Auto-schedule
+                </span>
+              </Button>
+            </div>
           </div>
           <TabPanel>
             <CourseSchedulerTable type="college" />

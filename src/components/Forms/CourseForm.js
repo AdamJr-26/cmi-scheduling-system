@@ -105,7 +105,7 @@ export default function CourseForm({
           placeholder="e.g. Bachelor of Science in Computer Science"
         />
         <RadioSelect
-          label="Type"
+          label="Level"
           error={
             courseFormik.errors.type && courseFormik.touched.type
               ? courseFormik.errors.type

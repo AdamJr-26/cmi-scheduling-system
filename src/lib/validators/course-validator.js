@@ -41,7 +41,7 @@ export const courseSchema = yup.object().shape({
     .min(1, 'Add at least one year and section')
     .test(
       'max-length',
-      'Too many year sections for the selected type',
+      'Too many year sections for the selected level',
       function (value) {
         const max = this.parent.type == 'college' ? 6 : 2;
         return !value || value.length <= max;

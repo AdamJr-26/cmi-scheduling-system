@@ -16,6 +16,10 @@ import {
   MdClose,
   MdOutlineSchool,
   MdSchool,
+  MdOutlineRule,
+  MdOutlinePrint,
+  MdPrint,
+  MdRule,
 } from 'react-icons/md';
 import useNavStore from '@/stores/useNavStore';
 import classNames from 'classnames';
@@ -95,6 +99,18 @@ export default function Sidebar() {
           filledIcon={<MdSchool size={24} />}
           link="/courses"
           name="Courses"
+        />
+        <SidebarItem
+          outlinedIcon={<MdOutlineRule size={24} />}
+          filledIcon={<MdRule size={24} />}
+          link="/school-rules"
+          name="School rules"
+        />
+        <SidebarItem
+          outlinedIcon={<MdOutlinePrint size={24} />}
+          filledIcon={<MdPrint size={24} />}
+          link="/timetables"
+          name="Timetables"
         />
       </ul>
       <p className="text-sm">{isMinimized ? '❣️' : 'BSCS 2023'}</p>

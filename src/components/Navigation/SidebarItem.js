@@ -19,7 +19,7 @@ export default function SidebarItem({ outlinedIcon, filledIcon, link, name }) {
         //       : "hover:bg-gray-100"
         //   }`}
         className={classNames(
-          'flex items-center gap-4 overflow-hidden rounded-lg font-display',
+          'group flex items-center gap-4 overflow-hidden rounded-lg font-display transition-colors duration-200',
           {
             'bg-primary-100 font-semibold text-primary-900 hover:bg-primary-100':
               currentRoute == link || parentPath == link,
@@ -30,7 +30,7 @@ export default function SidebarItem({ outlinedIcon, filledIcon, link, name }) {
         {/* icon */}
         <div
           className={classNames(
-            'flex items-center justify-center rounded-lg p-4',
+            'flex items-center justify-center rounded-lg p-4 transition-transform duration-200 group-hover:scale-110 group-active:scale-95',
             {
               'bg-gradient-to-br from-primary-600 to-primary-900 text-white':
                 currentRoute == link || parentPath == link,

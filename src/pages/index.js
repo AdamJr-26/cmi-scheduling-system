@@ -41,7 +41,7 @@ export default function Home() {
           <div>
             <ClockCard />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="stagger grid grid-cols-2 gap-2">
             <CountCard
               label="Total Teachers"
               count={dashboardData?.total || 0}

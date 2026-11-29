@@ -16,7 +16,7 @@ export default function Button({
       disabled={disabled}
       className={classNames(
         `flex items-center justify-center gap-1 overflow-hidden text-ellipsis 
-        whitespace-nowrap rounded-lg text-center font-display font-medium transition-colors 
+        whitespace-nowrap rounded-lg text-center font-display font-medium press 
         disabled:cursor-not-allowed disabled:opacity-60`,
         { 'w-full': fullWidth },
         {

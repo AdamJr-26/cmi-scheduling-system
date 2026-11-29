@@ -1,6 +1,8 @@
+import CountUp from './CountUp';
+
 export default function CountCard({ label, count = 0, icon, iconColor }) {
   return (
-    <div className="flex flex-col justify-center gap-1 rounded-lg border border-gray-300 p-4">
+    <div className="hover-lift flex flex-col justify-center gap-1 rounded-lg border border-gray-300 bg-white p-4">
       {icon && (
         <span
           //   style={{ backgroundColor: iconColor }
@@ -10,7 +12,9 @@ export default function CountCard({ label, count = 0, icon, iconColor }) {
         </span>
       )}
       <p className="text-sm text-gray-500">{label}</p>
-      <p className="font-display text-2xl font-semibold">{count}</p>
+      <p className="font-display text-2xl font-semibold">
+        <CountUp value={count} />
+      </p>
     </div>
   );
 }

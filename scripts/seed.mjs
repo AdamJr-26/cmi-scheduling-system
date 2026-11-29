@@ -5,6 +5,8 @@
  *   npm run seed -- --reset -> deletes ALL teachers, subjects, rooms, courses
  *                              and schedules first, then seeds
  *
+ *   add --no-schedules to leave the timetable empty (e.g. to try Auto-schedule)
+ *
  * Uses MONGODB_URI from .env.local (falls back to the local MongoDB server).
  * Documents are written in the same shape the app saves them.
  */
@@ -34,6 +36,7 @@ const MONGODB_URI =
   readEnvLocal().MONGODB_URI ||
   'mongodb://127.0.0.1:27017/cmi_scheduler_system';
 const RESET = process.argv.includes('--reset');
+const NO_SCHEDULES = process.argv.includes('--no-schedules');
 
 // ---------------------------------------------------------------- helpers
 const oid = () => new ObjectId();
@@ -306,24 +309,6 @@ for (const [strand, { dept, list }] of Object.entries(strands)) {
   });
 }
 
-// assign 1-2 teachers from the subject's department
-const subjects = S.map((s) => {
-  const pool = shuffle(teachersOf(s.dept));
-  const count = pool.length > 2 && rand() < 0.5 ? 2 : 1;
-  return {
-    _id: oid(),
-    code: s.code,
-    name: s.name,
-    units: s.units,
-    type: s.type,
-    semester: s.semester,
-    assignedTeachers: pool.slice(0, count).map((t) => ({ _id: oid(), teacher: t._id })),
-    __v: 0,
-    _roomKind: s.roomKind,
-  };
-});
-const subjectByCode = Object.fromEntries(subjects.map((s) => [s.code, s]));
-
 // ---------------------------------------------------------------- courses
 const courseDefs = [
   ['bscs', 'Bachelor of Science in Computer Science', 'college', { 1: 3, 2: 2, 3: 2, 4: 1 }],
@@ -336,6 +321,89 @@ const courseDefs = [
   ['humss', 'Humanities and Social Sciences', 'shs', { 1: 2, 2: 2 }],
   ['gas', 'General Academic Strand', 'shs', { 1: 1, 2: 1 }],
 ];
+// ---------------------------------------------------------------- teacher loads
+// Give every subject enough teachers for all the sections that take it,
+// without loading any teacher past a realistic week, so the whole timetable
+// can actually be scheduled. Loads are counted per semester.
+const FULL_TIME_MAX = 21 * 60; // minutes of class a week
+const PART_TIME_SHARE = 0.6; // of a part-timer's available Mon-Sat hours
+const capacityOf = (teacher) => {
+  if (teacher.type !== 'part-time') return FULL_TIME_MAX;
+  const available = teacher.preferredDayTimes
+    .filter((p) => p.day <= 6) // Auto-schedule's default school days are Mon-Sat
+    .reduce((sum, p) => sum + hhmmToMin(p.end) - hhmmToMin(p.start), 0);
+  return Math.floor((available * PART_TIME_SHARE) / 30) * 30;
+};
+// minutes of class each subject needs per week across all its sections
+const demand = new Map();
+for (const [code, , , sectionsPerYear] of courseDefs) {
+  for (const [year, count] of Object.entries(sectionsPerYear)) {
+    for (const sem of ['1', '2']) {
+      for (const subjectCode of courseSubjectCodes[code][year][sem]) {
+        const units = S.find((s) => s.code === subjectCode).units;
+        demand.set(subjectCode, (demand.get(subjectCode) || 0) + units * 60 * count);
+      }
+    }
+  }
+}
+const remaining = new Map(); // `${teacherId}:${semester}` -> minutes left
+const left = (t, sem) => remaining.get(`${t._id}:${sem}`) ?? capacityOf(t);
+const extraNames = shuffle([
+  ['Rowena', 'Bernardo'], ['Joel', 'Santiago'], ['Marivic', 'De Guzman'], ['Arturo', 'Capistrano'],
+  ['Lourdes', 'Macaraeg'], ['Efren', 'Dizon'], ['Rosalie', 'Agustin'], ['Nestor', 'Velasco'],
+  ['Imelda', 'Quiambao'], ['Rodel', 'Pineda'], ['Charito', 'Samonte'], ['Ferdinand', 'Lagman'],
+  ['Analyn', 'Buenaventura'], ['Reynaldo', 'Mallari'], ['Gemma', 'Evangelista'], ['Jonathan', 'Ilagan'],
+  ['Kathleen', 'Saldivar'], ['Leonardo', 'Abrenica'], ['Myrna', 'Cortez'], ['Wilfredo', 'Tiongson'],
+]);
+function hireTeacher(dept) {
+  const [firstName, lastName] = extraNames.shift() || ['Guest', `Teacher ${teachers.length + 1}`];
+  const t = {
+    _id: oid(),
+    firstName,
+    lastName,
+    image: '',
+    teacherId: `${String(10 + Math.floor(teachers.length / 10)).padStart(2, '0')}-${String(1001 + teachers.length)}`,
+    type: 'full-time',
+    preferredDayTimes: [],
+    assignedSubjects: [],
+    __v: 0,
+    _dept: dept,
+  };
+  teachers.push(t);
+  return t;
+}
+// biggest subjects first, each handed to the teachers with the most room left
+const subjects = [...S]
+  .sort((a, b) => (demand.get(b.code) || 0) - (demand.get(a.code) || 0))
+  .map((s) => {
+    let need = demand.get(s.code) || 0;
+    const assigned = [];
+    while (need > 0) {
+      const pool = teachersOf(s.dept)
+        .filter((t) => !assigned.includes(t) && left(t, s.semester) >= Math.min(need, s.units * 60))
+        .sort((a, b) => left(b, s.semester) - left(a, s.semester));
+      const teacher = pool[0] || hireTeacher(s.dept);
+      const take = Math.min(need, left(teacher, s.semester));
+      remaining.set(`${teacher._id}:${s.semester}`, left(teacher, s.semester) - take);
+      need -= take;
+      assigned.push(teacher);
+    }
+    if (!assigned.length) assigned.push(teachersOf(s.dept)[0] || hireTeacher(s.dept));
+    return {
+      _id: oid(),
+      code: s.code,
+      name: s.name,
+      units: s.units,
+      type: s.type,
+      semester: s.semester,
+      assignedTeachers: assigned.map((t) => ({ _id: oid(), teacher: t._id })),
+      __v: 0,
+      _roomKind: s.roomKind,
+    };
+  })
+  .sort((a, b) => S.findIndex((s) => s.code === a.code) - S.findIndex((s) => s.code === b.code));
+const subjectByCode = Object.fromEntries(subjects.map((s) => [s.code, s]));
+
 const SECTION_NAMES = 'ABCDEFGH';
 const courses = courseDefs.map(([code, name, type, sectionsPerYear]) => {
   const yearSections = [];
@@ -525,7 +593,7 @@ async function main() {
   await db.collection('teachers').insertMany(strip(teachers));
   await db.collection('subjects').insertMany(strip(subjects));
   await db.collection('courses').insertMany(strip(courses));
-  if (schedules.length) await db.collection('schedules').insertMany(schedules);
+  if (schedules.length && !NO_SCHEDULES) await db.collection('schedules').insertMany(schedules);
 
   const sections = courses.reduce((n, c) => n + c.yearSections.length, 0);
   console.log(`Seeded ${MONGODB_URI.replace(/\/\/[^@]*@/, '//***@')}
@@ -533,7 +601,7 @@ async function main() {
   teachers:  ${teachers.length} (${teachers.filter((t) => t.type === 'part-time').length} part-time)
   subjects:  ${subjects.length}
   courses:   ${courses.length} (${sections} year/sections)
-  schedules: ${schedules.length} — 1st semester, ${placed}/${wanted} subject-sections placed`);
+  schedules: ${NO_SCHEDULES ? '0 (--no-schedules: use Auto-schedule on the Scheduler page)' : `${schedules.length} — 1st semester, ${placed}/${wanted} subject-sections placed`}`);
   await mongoose.disconnect();
 }
 

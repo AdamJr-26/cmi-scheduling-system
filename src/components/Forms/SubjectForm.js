@@ -11,6 +11,18 @@ import { toast } from 'react-hot-toast';
 import { useState } from 'react';
 import { PopupLoader } from '../Loaders';
 
+// how a subject's weekly hours (1 unit = 1 hour) can be spread over the week
+const hoursEach = (units, days) => {
+  const h = units / days;
+  return h === 1 ? '1 hour' : `${h} hours`;
+};
+const MEETING_OPTIONS = [
+  { value: 0, label: () => 'Auto (Auto-schedule decides)', possible: () => true },
+  { value: 1, label: (u) => `1 day: one ${u}-hour class`, possible: (u) => u >= 1 },
+  { value: 2, label: (u) => `2 days: ${hoursEach(u, 2)} each`, possible: (u) => u >= 2 },
+  { value: 3, label: (u) => `3 days: ${hoursEach(u, 3)} each`, possible: (u) => u >= 3 && u % 3 === 0 },
+];
+
 export default function SubjectForm({
   initialData,
   onCancel,
@@ -27,6 +39,7 @@ export default function SubjectForm({
         : [],
       semester: initialData?.semester || 1,
       type: initialData?.type || 'college',
+      meetingsPerWeek: initialData?.meetingsPerWeek || 0,
     },
     onSubmit: handleSubmit,
     validationSchema: subjectSchema,
@@ -81,7 +94,7 @@ export default function SubjectForm({
         />
         <InputField type="number" name="units" label="Units" />
         <RadioSelect
-          label="Offered in"
+          label="Level"
           error={
             subjectFormik.errors.type && subjectFormik.touched.type
               ? subjectFormik.errors.type
@@ -125,6 +138,33 @@ export default function SubjectForm({
           >
             Second
           </RadioSelectItem>
+        </RadioSelect>
+        <RadioSelect
+          label="Meetings per week"
+          error={
+            subjectFormik.errors.meetingsPerWeek && subjectFormik.touched.meetingsPerWeek
+              ? subjectFormik.errors.meetingsPerWeek
+              : null
+          }
+        >
+          {MEETING_OPTIONS.map((option) => {
+            const units = Number(subjectFormik.values.units) || 0;
+            const possible = option.possible(units);
+            return (
+              <RadioSelectItem
+                key={option.value}
+                name="meetingsPerWeek"
+                value={option.value}
+                disabled={!possible}
+                checked={Number(subjectFormik.values.meetingsPerWeek) == option.value}
+              >
+                <span className={possible ? '' : 'text-gray-300'}>
+                  {option.label(units)}
+                  {!possible && ' (not for ' + units + ' units)'}
+                </span>
+              </RadioSelectItem>
+            );
+          })}
         </RadioSelect>
         <MultiComboBox
           label="Choose Teachers"

@@ -7,6 +7,8 @@ const subject = new mongoose.Schema({
   name: { type: String, required: true },
   units: { type: Number, required: true },
   type: { type: String, enum: ['shs', 'college'] },
+  // how many days a week the class meets; 0 = let Auto-schedule decide
+  meetingsPerWeek: { type: Number, enum: [0, 1, 2, 3], default: 0 },
   semester: {
     type: String,
     required: true,

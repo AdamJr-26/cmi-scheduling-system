@@ -6,6 +6,7 @@ export const subjectSchema = yup.object().shape({
   units: yup.number().min(1).max(4).required('Required'),
   semester: yup.number().min(1).max(2).required('Required'),
   type: yup.string().oneOf(['college', 'shs']).required('Required'),
+  meetingsPerWeek: yup.number().oneOf([0, 1, 2, 3]),
   teachers: yup
     .array()
     .nullable()

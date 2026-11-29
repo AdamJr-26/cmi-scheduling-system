@@ -141,3 +141,82 @@ body,
     opacity: 0;
   }
 }
+
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes wiggle-sparkle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-12deg) scale(1.15); }
+  75% { transform: rotate(12deg) scale(1.15); }
+}
+
+@layer utilities {
+  .animate-page { animation: fade-up 0.35s ease-out both; }
+  .animate-pop { animation: pop-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .animate-grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .animate-sparkle { animation: wiggle-sparkle 0.9s ease-in-out infinite; }
+  .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgb(67 82 255 / 0.25); }
+  .press { transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease; }
+  .press:active:not(:disabled) { transform: scale(0.96); }
+}
+
+/* staggered entrance for card rows and table rows */
+.stagger > * { animation: pop-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+tbody > tr { animation: fade-up 0.35s ease-out both; }
+.stagger > *:nth-child(1), tbody > tr:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2), tbody > tr:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3), tbody > tr:nth-child(3) { animation-delay: 0.13s; }
+.stagger > *:nth-child(4), tbody > tr:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5), tbody > tr:nth-child(5) { animation-delay: 0.23s; }
+.stagger > *:nth-child(6), tbody > tr:nth-child(6) { animation-delay: 0.28s; }
+.stagger > *:nth-child(7), tbody > tr:nth-child(7) { animation-delay: 0.33s; }
+.stagger > *:nth-child(8), tbody > tr:nth-child(8) { animation-delay: 0.38s; }
+.stagger > *:nth-child(n + 9), tbody > tr:nth-child(n + 9) { animation-delay: 0.42s; }
+
+/* dialogs (react-modal) */
+.ReactModal__Overlay { opacity: 0; transition: opacity 0.18s ease; }
+.ReactModal__Overlay--after-open { opacity: 1; }
+.ReactModal__Overlay--before-close { opacity: 0; }
+.ReactModal__Content { opacity: 0; transform: translateY(16px) scale(0.97); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease; }
+.ReactModal__Content--after-open { opacity: 1; transform: none; }
+.ReactModal__Content--before-close { opacity: 0; transform: translateY(8px) scale(0.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Printable timetables ---------- */
+.no-row-animation > tr { animation: none; }
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  html, body, #__next { overflow: visible !important; height: auto !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .timetable-page { break-after: page; break-inside: avoid; }
+  .timetable-page:last-child { break-after: auto; }
+  .animate-page { animation: none !important; }
+}
+@media print {
+  /* page breaks only work reliably outside flex layouts */
+  #__next div:has(.timetable-page) { display: block !important; }
+  .timetable-page { display: block !important; margin-bottom: 0; }
+}

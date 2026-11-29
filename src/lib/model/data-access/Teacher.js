@@ -47,10 +47,36 @@ class Teacher extends Model {
       throw error;
     }
   }
-  async getTeacherPaginate({ page, limit }) {
+  // optional list filters: type = 'full-time' | 'part-time',
+  // scheduled = 'none' (teachers with no class schedule in any semester)
+  teacherFilterStages({ type, scheduled } = {}) {
+    const stages = [];
+    if (type === 'full-time' || type === 'part-time') {
+      stages.push({ $match: { type } });
+    }
+    if (scheduled === 'none') {
+      stages.push(
+        {
+          $lookup: {
+            from: 'schedules',
+            localField: '_id',
+            foreignField: 'teacher',
+            pipeline: [{ $limit: 1 }, { $project: { _id: 1 } }],
+            as: 'anySchedule',
+          },
+        },
+        { $match: { anySchedule: { $size: 0 } } },
+        { $project: { anySchedule: 0 } }
+      );
+    }
+    return stages;
+  }
+
+  async getTeacherPaginate({ page, limit, type, scheduled }) {
     try {
       const options = { ...(page && limit ? { page, limit } : {}) };
       const pipeline = [
+        ...this.teacherFilterStages({ type, scheduled }),
         {
           $project: {
             teacherId: '$teacherId',
@@ -76,9 +102,10 @@ class Teacher extends Model {
     }
   }
 
-  async getTeachersName({ q, page, limit }) {
+  async getTeachersName({ q, page, limit, type, scheduled }) {
     try {
       const pipeline = [
+        ...this.teacherFilterStages({ type, scheduled }),
         {
           $addFields: {
             fullName: { $concat: ['$firstName', ' ', '$lastName'] },

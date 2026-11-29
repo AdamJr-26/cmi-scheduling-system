@@ -70,6 +70,7 @@ class Subject extends Model {
             code: '$code',
             name: '$name',
             units: '$units',
+            meetingsPerWeek: { $ifNull: ['$meetingsPerWeek', 0] },
             type: '$type',
             semester: '$semester',
             schedules: [],

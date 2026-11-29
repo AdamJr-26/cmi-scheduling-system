@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { MainLayout } from '@/components/Layouts';
 import { PerTypeSubjectTable } from '@/components/Tables';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
+import { SubjectsStatus } from '@/components/Cards/PageStatus';
 
 export default function Subjects() {
   return (
@@ -13,6 +14,7 @@ export default function Subjects() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="flex w-full flex-col gap-6 p-6">
+        <SubjectsStatus />
         <Tabs className="flex flex-col">
           <TabList className="scrollbar-hide mb-4 flex w-full gap-2 overflow-x-auto">
             <Tab selectedClassName="tab-active" className="tab">

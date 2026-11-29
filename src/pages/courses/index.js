@@ -3,6 +3,7 @@ import { MainLayout } from '@/components/Layouts';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import { collegeCourses } from '@/lib/test_data/courses';
 import { CourseTable } from '@/components/Tables';
+import { CoursesStatus } from '@/components/Cards/PageStatus';
 
 export default function Courses() {
   return (
@@ -14,6 +15,7 @@ export default function Courses() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="flex w-full flex-col gap-6 p-6">
+        <CoursesStatus />
         <Tabs className="flex flex-col">
           <TabList className="scrollbar-hide mb-4 flex w-full gap-2 overflow-x-auto">
             <Tab selectedClassName="tab-active" className="tab">

@@ -34,6 +34,41 @@ start over with fresh sample data:
 npm run seed -- --reset
 ```
 
+Add `--no-schedules` to leave the timetable empty, e.g. to try Auto-schedule:
+
+```bash
+npm run seed -- --reset --no-schedules
+```
+
+Sample teachers are given subjects by capacity (full-time up to about 21
+hours a week, part-time up to 60% of their available hours), so the whole
+timetable can be scheduled.
+
+## Auto-schedule
+
+On the **Scheduler** page, click **Auto-schedule**, choose the semester,
+courses, school days and hours, then **Preview**. It fills only the class
+hours that are still missing, never moves existing schedules, never
+double-books a teacher, room or section, and keeps part-time teachers inside
+their available hours. Subjects it can't place are listed with the reason.
+Nothing is saved until you click **Save**; you can then adjust anything in the
+drag-and-drop scheduler. The solver is in `src/lib/auto-scheduler/solver.mjs`.
+
+### School rules
+
+The **School rules** page (sidebar) sets what Auto-schedule must follow:
+school days, opening and closing time, breaks (lunch, recess, flag ceremony,
+each with its own days), the most hours a teacher can teach per day and in a
+row, the most class hours per section per day, and the longest single class.
+Changing the rules doesn't move classes that are already scheduled.
+
+To double-check every saved schedule for conflicts and School rules
+(read-only):
+
+```bash
+npm run check:schedules
+```
+
 # Setup for Development
 
 Navigate to the project folder and open a terminal then enter the following commands:

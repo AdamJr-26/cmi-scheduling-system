@@ -37,6 +37,12 @@ export default function SubjectTable({ data, mutate = () => {} }) {
         accessor: 'units',
       },
       {
+        Header: 'Meets',
+        id: 'meetingsPerWeek',
+        accessor: (row) =>
+          row.meetingsPerWeek ? `${row.meetingsPerWeek} day${row.meetingsPerWeek > 1 ? 's' : ''} a week` : 'Auto',
+      },
+      {
         Header: () => null,
         id: 'actions',
         Cell: ({ cell }) => (

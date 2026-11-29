@@ -1,4 +1,6 @@
 import Head from 'next/head';
+import Link from 'next/link';
+import { MdPrint } from 'react-icons/md';
 import { MainLayout } from '@/components/Layouts';
 import { CreateButton } from '@/components/Buttons';
 import { Modal } from '@/components/Modals';
@@ -8,15 +10,65 @@ import { TeacherTable } from '@/components/Tables';
 import usePaginate from '@/hooks/usePaginate';
 import ReactPaginate from 'react-paginate';
 import { SpinnerLoader } from '@/components/Loaders';
+import classNames from 'classnames';
+import StatusCards, { useOverview } from '@/components/Cards/StatusCards';
+
+const FILTERS = [
+  { id: 'all', label: 'All', query: {} },
+  { id: 'full-time', label: 'Full-time', query: { type: 'full-time' } },
+  { id: 'part-time', label: 'Part-time', query: { type: 'part-time' } },
+  { id: 'none', label: 'No schedule yet', query: { scheduled: 'none' } },
+];
 
 export default function Teachers() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [filter, setFilter] = useState('all');
+  const { overview, isLoading: isOverviewLoading } = useOverview();
+  const t = overview?.teachers;
   const { docs, pageData, setPageIndex, mutate, isLoading } = usePaginate({
     url: `/api/teachers${searchValue ? '/search' : ''}`,
     limit: 10,
-    query: { ...(searchValue ? { q: searchValue } : {}) },
+    query: {
+      ...(searchValue ? { q: searchValue } : {}),
+      ...FILTERS.find((f) => f.id === filter).query,
+    },
   });
+  const filterCounts = {
+    all: t?.total,
+    'full-time': t?.fullTime,
+    'part-time': t?.partTime,
+    none: t ? t.total - t.withSchedule : undefined,
+  };
+  const cards = [
+    {
+      label: 'Teachers',
+      value: t?.total,
+      note: t ? `${t.fullTime} full-time · ${t.partTime} part-time` : '',
+      tone: t && !t.total ? 'warn' : 'info',
+    },
+    {
+      label: 'With classes',
+      value: t ? `${t.withSchedule} of ${t.total}` : undefined,
+      progress: t?.total ? t.withSchedule / t.total : 0,
+      note: !t
+        ? ''
+        : t.withSchedule === t.total
+          ? 'Every teacher has at least one class.'
+          : `${t.total - t.withSchedule} have no class yet. They may only teach next semester, or run Auto-schedule.`,
+      tone: t && t.withSchedule === t.total ? 'good' : 'warn',
+    },
+    {
+      label: 'Without subjects',
+      value: t?.withoutSubjects,
+      note: !t
+        ? ''
+        : t.withoutSubjects
+          ? 'Not assigned to any subject yet. Pick them in a subject on the Subjects page.'
+          : 'Every teacher is assigned to a subject.',
+      tone: t && t.withoutSubjects ? 'warn' : 'good',
+    },
+  ];
   return (
     <>
       <Head>
@@ -39,6 +91,7 @@ export default function Teachers() {
             }}
           />
         </Modal>
+        <StatusCards cards={cards} isLoading={isOverviewLoading} />
         <div className="flex items-center justify-between gap-4">
           <div className="w-full max-w-[350px]">
             <SearchForm
@@ -46,16 +99,61 @@ export default function Teachers() {
               onSearch={(value) => setSearchValue(value)}
             />
           </div>
-          <CreateButton
-            onClick={() => setIsModalOpen(true)}
-            text="New Teacher"
-          />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/timetables?by=teachers"
+              className="press flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-primary-500 bg-white px-4 py-[11px] font-display font-medium text-primary-500 hover:bg-primary-50"
+            >
+              <MdPrint size={24} /> Print timetables
+            </Link>
+            <CreateButton
+              onClick={() => setIsModalOpen(true)}
+              text="New Teacher"
+            />
+          </div>
+        </div>
+        <div className="-mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-gray-500">Show:</span>
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                setFilter(f.id);
+                setPageIndex(1);
+              }}
+              className={classNames(
+                'flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors',
+                {
+                  'border-primary-500 bg-primary-500 text-white':
+                    filter === f.id,
+                  'border-gray-300 bg-white text-gray-600 hover:bg-gray-50':
+                    filter !== f.id,
+                }
+              )}
+            >
+              {f.label}
+              {filterCounts[f.id] !== undefined && (
+                <span
+                  className={classNames('rounded-full px-1.5 text-xs', {
+                    'bg-white/25': filter === f.id,
+                    'bg-gray-100 text-gray-500': filter !== f.id,
+                  })}
+                >
+                  {filterCounts[f.id]}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
         <div className="flex flex-col gap-4">
           {isLoading && !docs?.length ? <SpinnerLoader size={36} /> : null}
           {!isLoading && !docs.length ? (
             <p className="mx-auto py-6 text-center text-ship-gray-500">
-              Nothing to show
+              {filter === 'all' && !searchValue
+                ? 'No teachers yet. Click "New Teacher" to add one.'
+                : 'No teachers match this filter.'}
             </p>
           ) : null}
           {!isLoading && docs.length ? (

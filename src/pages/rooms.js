@@ -1,4 +1,6 @@
 import Head from 'next/head';
+import Link from 'next/link';
+import { MdPrint } from 'react-icons/md';
 import { MainLayout } from '@/components/Layouts';
 import { RoomTable } from '@/components/Tables';
 import { SearchForm } from '@/components/Forms';
@@ -9,6 +11,7 @@ import { RoomForm } from '@/components/Forms';
 import usePaginate from '@/hooks/usePaginate';
 import ReactPaginate from 'react-paginate';
 import { SpinnerLoader } from '@/components/Loaders';
+import { RoomsStatus } from '@/components/Cards/PageStatus';
 
 export default function Rooms() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,6 +33,7 @@ export default function Rooms() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="flex w-full flex-col gap-6 p-6">
+        <RoomsStatus />
         <Modal
           label="New Room"
           isOpen={isModalOpen}
@@ -50,7 +54,18 @@ export default function Rooms() {
               onSearch={(value) => setSearchValue(value)}
             />
           </div>
-          <CreateButton onClick={() => setIsModalOpen(true)} text="New Room" />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/timetables?by=rooms"
+              className="press flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-primary-500 bg-white px-4 py-[11px] font-display font-medium text-primary-500 hover:bg-primary-50"
+            >
+              <MdPrint size={24} /> Print timetables
+            </Link>
+            <CreateButton
+              onClick={() => setIsModalOpen(true)}
+              text="New Room"
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-4">
           {isLoading && !docs?.length ? <SpinnerLoader size={36} /> : null}

@@ -2,9 +2,33 @@ import '@/styles/globals.css';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import 'react-tooltip/dist/react-tooltip.css';
-import { SWRConfig } from 'swr';
+import { SWRConfig, useSWRConfig } from 'swr';
+import { useEffect } from 'react';
 import { Karla, Poppins } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
+
+// After anything is created, edited or deleted through the API, refresh the
+// status cards and setup checklist so they always match what just happened.
+function RefreshStatusAfterChanges() {
+  const { mutate } = useSWRConfig();
+  useEffect(() => {
+    const originalFetch = window.fetch;
+    window.fetch = async (input, init) => {
+      const response = await originalFetch(input, init);
+      const method = (init?.method || 'GET').toUpperCase();
+      const url = typeof input === 'string' ? input : input?.url || '';
+      if (method !== 'GET' && url.includes('/api/')) {
+        mutate('/api/overview');
+        mutate('/api/setup-status');
+      }
+      return response;
+    };
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, [mutate]);
+  return null;
+}
 
 const karla = Karla({
   subsets: ['latin'],
@@ -38,6 +62,7 @@ export default function App({ Component, pageProps }) {
             fetch(resource, init).then((res) => res.json()),
         }}
       >
+        <RefreshStatusAfterChanges />
         <Toaster
           position="bottom-center"
           containerStyle={{
