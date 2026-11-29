@@ -8,8 +8,13 @@ login. Like an Excel file, everything is saved on the device, in the browser
 opens and works without internet. The online version (MongoDB server) is on
 the `auto-schedule` branch.
 
-- **First run:** choose *Try it with sample data*, *Start empty* or *Open a
-  backup file*.
+- **Any school can use it.** On first run choose *Set up my school* (school
+  name, short name, logo, and the levels offered: College and/or Senior
+  High), *Try it with sample data*, or *Open a backup file*. The name and
+  logo appear in the sidebar and on printed timetables; levels a school
+  doesn't offer are hidden everywhere. Change them later on **School setup**.
+  The profile is saved with the data (`settings` / `school-profile`), so it
+  travels in backup files.
 - **Data & backup** page (sidebar): *Save backup* downloads one `.json` file
   with everything; *Open backup* loads one (e.g. on another computer). Data
   lives only in that browser, so keep backups; clearing the browser's site

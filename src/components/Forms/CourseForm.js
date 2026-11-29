@@ -10,6 +10,7 @@ import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import { toast } from 'react-hot-toast';
 import { useState } from 'react';
 import { PopupLoader } from '../Loaders';
+import useSchoolProfile from '../School/useSchoolProfile';
 import _ from 'lodash';
 
 export default function CourseForm({
@@ -18,6 +19,7 @@ export default function CourseForm({
   onAfterSubmit = () => {},
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const { levels } = useSchoolProfile();
   const { theme } = resolveConfig(tailwindConfig);
 
   const initialYearSections = [
@@ -37,7 +39,7 @@ export default function CourseForm({
     initialValues: {
       code: initialData?.code || '',
       name: initialData?.name || '',
-      type: initialData?.type || 'college',
+      type: initialData?.type || levels[0].value,
       yearSections: initialData?.yearSections?.length
         ? _.sortBy(
             [
@@ -104,6 +106,8 @@ export default function CourseForm({
           label="Course Name"
           placeholder="e.g. Bachelor of Science in Computer Science"
         />
+        {/* only when the school offers more than one level */}
+        {levels.length > 1 && (
         <RadioSelect
           label="Level"
           error={
@@ -139,6 +143,7 @@ export default function CourseForm({
             Senior High
           </RadioSelectItem>
         </RadioSelect>
+        )}
         <div className="flex flex-col gap-2">
           <p className="font-display font-medium">
             Year, Sections Count, and Subjects

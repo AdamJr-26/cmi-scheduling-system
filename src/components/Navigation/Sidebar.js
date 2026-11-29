@@ -24,10 +24,12 @@ import {
   MdRule,
 } from 'react-icons/md';
 import useNavStore from '@/stores/useNavStore';
+import useSchoolProfile from '@/components/School/useSchoolProfile';
 import classNames from 'classnames';
 
 export default function Sidebar() {
   const { isMinimized, setIsMinimized, setIsOpen } = useNavStore();
+  const { profile, displayName } = useSchoolProfile();
   return (
     <nav
       className={classNames(
@@ -46,17 +48,18 @@ export default function Sidebar() {
         <div className="flex min-h-[64px] items-center gap-2">
           <div className="relative h-[60px] w-[60px] flex-shrink-0 overflow-hidden">
             <Image
-              src={'/logo/cmi.png'}
-              alt="college of mary immaculate logo"
+              src={profile.logo || '/icons/icon-192.png'}
+              alt={profile.name ? `${profile.name} logo` : 'logo'}
               fill
               sizes="60px"
+              className="rounded-full object-cover"
             />
           </div>
           <div
             className={`flex flex-col ${isMinimized ? 'block md:hidden' : ''}`}
           >
             <p className="text-md font-display font-semibold text-primary-900">
-              College of Mary Immaculate
+              {displayName}
             </p>
             <p className="text-sm font-light uppercase tracking-widest">
               scheduler
@@ -106,7 +109,7 @@ export default function Sidebar() {
           outlinedIcon={<MdOutlineRule size={24} />}
           filledIcon={<MdRule size={24} />}
           link="/school-rules"
-          name="School rules"
+          name="School setup"
         />
         <SidebarItem
           outlinedIcon={<MdOutlinePrint size={24} />}

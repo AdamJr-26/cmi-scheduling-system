@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import classNames from 'classnames';
 import { MdDownload, MdInfo, MdPrint } from 'react-icons/md';
 import { MainLayout } from '@/components/Layouts';
+import useSchoolProfile from '@/components/School/useSchoolProfile';
 import { Button } from '@/components/Buttons';
 import { SpinnerLoader } from '@/components/Loaders';
 
@@ -170,6 +171,7 @@ function toCsv(groups, by, semesterLabel) {
 
 export default function Timetables() {
   const router = useRouter();
+  const { displayName } = useSchoolProfile();
   // the page is pre-built without the ?by=&semester= part of the URL, so only
   // read it once the router is ready (otherwise the first render won't match)
   const [mounted, setMounted] = useState(false);
@@ -248,7 +250,7 @@ export default function Timetables() {
   return (
     <>
       <Head>
-        <title>Timetables | CMI - Scheduler</title>
+        <title>Timetables | Class Scheduler</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -360,7 +362,7 @@ export default function Timetables() {
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-gray-500">
-                    College of Mary Immaculate · {semesterLabel}
+                    {displayName} · {semesterLabel}
                   </p>
                   <h2 className="font-display text-xl font-semibold">
                     {group.name}

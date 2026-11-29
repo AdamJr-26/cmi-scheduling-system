@@ -10,6 +10,9 @@ import {
   MdWifiOff,
 } from 'react-icons/md';
 import { getMeta, subscribe, whenReady, requestPersistence } from './store';
+import { APP_NAME } from '@/lib/school-profile.mjs';
+import SchoolProfileForm from '@/components/School/SchoolProfileForm';
+import useSchoolProfile from '@/components/School/useSchoolProfile';
 import {
   downloadBackup,
   loadSampleData,
@@ -39,8 +42,9 @@ export function useOfflineMeta() {
   return meta;
 }
 
+// no school data yet (the settings - rules, school profile - don't count)
 export const isEmpty = (meta) =>
-  !!meta && Object.values(meta.counts).every((n) => n === 0);
+  !!meta && Object.entries(meta.counts).every(([name, n]) => name === 'settings' || n === 0);
 
 /** A hidden file input + a function that opens it and loads the chosen backup. */
 export function useOpenBackup() {
@@ -94,6 +98,7 @@ export function WelcomeScreen() {
   const meta = useOfflineMeta();
   const { input, open } = useOpenBackup();
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState('choose');
   if (!meta || meta.initialized || !isEmpty(meta)) return null;
 
   const run = async (fn, message) => {
@@ -110,41 +115,97 @@ export function WelcomeScreen() {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ship-gray-900/30 p-4">
-      <div className="animate-pop flex w-full max-w-[520px] flex-col gap-4 rounded-lg bg-white p-6 shadow-xl">
-        <div>
-          <h1 className="font-display text-2xl font-semibold">
-            Welcome to CMI Scheduler
-          </h1>
-          <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
-            <MdWifiOff size={16} /> Works without internet. Everything is saved
-            on this device.
-          </p>
-        </div>
-        <Option
-          busy={busy}
-          primary
-          icon={MdSchool}
-          title="Try it with sample data"
-          text="A sample school with teachers, subjects, rooms and courses, ready for Auto-schedule."
-          onClick={() => run(loadSampleData, 'Sample data loaded')}
-        />
-        <Option
-          busy={busy}
-          icon={MdInsertDriveFile}
-          title="Start empty"
-          text="Set up your own school from scratch."
-          onClick={() => run(startEmpty, 'Ready')}
-        />
-        <Option
-          busy={busy}
-          icon={MdFolderOpen}
-          title="Open a backup file"
-          text="Continue from a backup saved on this or another computer."
-          onClick={open}
-        />
-        {input}
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-ship-gray-900/30 p-4">
+      <div className="animate-pop flex w-full max-w-[560px] flex-col gap-4 rounded-lg bg-white p-6 shadow-xl">
+        {step === 'choose' ? (
+          <>
+            <div>
+              <h1 className="font-display text-2xl font-semibold">Welcome to {APP_NAME}</h1>
+              <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
+                <MdWifiOff size={16} /> Works without internet. Everything is saved on this device.
+              </p>
+            </div>
+            <Option
+              busy={busy}
+              primary
+              icon={MdSchool}
+              title="Set up my school"
+              text="Enter your school's name, logo and levels, then add your teachers, subjects, rooms and courses."
+              onClick={() => setStep('school')}
+            />
+            <Option
+              busy={busy}
+              icon={MdInsertDriveFile}
+              title="Try it with sample data"
+              text="A sample school with teachers, subjects, rooms and courses, ready for Auto-schedule."
+              onClick={() =>
+                run(async () => {
+                  await loadSampleData();
+                  await saveProfile(SAMPLE_PROFILE);
+                }, 'Sample data loaded')
+              }
+            />
+            <Option
+              busy={busy}
+              icon={MdFolderOpen}
+              title="Open a backup file"
+              text="Continue from a backup saved on this or another computer."
+              onClick={open}
+            />
+            {input}
+          </>
+        ) : (
+          <>
+            <div>
+              <button type="button" className="mb-2 text-sm text-primary-600 hover:underline" onClick={() => setStep('choose')}>
+                ← Back
+              </button>
+              <h1 className="font-display text-2xl font-semibold">Set up your school</h1>
+              <p className="mt-1 text-sm text-gray-500">You can change this later on the School setup page.</p>
+            </div>
+            <SchoolProfileForm
+              compact
+              submitLabel="Start"
+              onSaved={async (profile) => {
+                // start a new, empty file, then keep the profile in it
+                await startEmpty();
+                await saveProfile(profile);
+                await requestPersistence();
+                toast.success(`Welcome, ${profile.shortName || profile.name}!`);
+                window.location.reload();
+              }}
+            />
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+const SAMPLE_PROFILE = { name: 'Sample School', shortName: 'SAMPLE', logo: '', levels: ['college', 'shs'] };
+
+async function saveProfile(profile) {
+  const res = await window.fetch('/api/school-profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ profile }),
+  });
+  const result = await res.json();
+  if (!result?.success) throw new Error(result?.errorMessage || 'Could not save the school profile.');
+}
+
+/** Ask to name the school when data was opened without a profile (old backups). */
+export function SchoolNameReminder() {
+  const meta = useOfflineMeta();
+  const { isSetUp, isLoading } = useSchoolProfile();
+  if (!meta || isEmpty(meta) || isLoading || isSetUp) return null;
+  return (
+    <div className="mx-6 mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-primary-50 px-4 py-2 text-sm text-primary-900 print:hidden">
+      <MdSchool size={18} className="flex-shrink-0 text-primary-500" />
+      <span>Add your school&apos;s name and logo so they appear in the app and on printed timetables.</span>
+      <Link href="/school-rules" className="ml-auto font-medium underline">
+        School setup
+      </Link>
     </div>
   );
 }
@@ -156,8 +217,8 @@ export function BackupReminder() {
   const meta = useOfflineMeta();
   if (!meta || isEmpty(meta)) return null;
   const old = meta.backupAgeMs > 7 * DAY;
-  if (meta.changesSinceBackup < 15 && !(old && meta.changesSinceBackup > 0))
-    return null;
+  // after many changes, or a few changes when the last backup is old (or none yet)
+  if (meta.changesSinceBackup < 15 && !(old && meta.changesSinceBackup >= 5)) return null;
   return (
     <div className="mx-6 mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-warning-100 px-4 py-2 text-sm text-warning-800 print:hidden">
       <MdWarning size={18} className="flex-shrink-0" />

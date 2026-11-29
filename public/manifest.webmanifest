@@ -1,15 +1,28 @@
 {
-  "name": "CMI Scheduler",
-  "short_name": "CMI Scheduler",
-  "description": "Class scheduling for College of Mary Immaculate. Works offline; data stays on this device.",
+  "name": "Class Scheduler",
+  "short_name": "Scheduler",
+  "description": "Class scheduling for schools: teachers, subjects, rooms, sections and Auto-schedule. Works offline; data stays on this device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#4352ff",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

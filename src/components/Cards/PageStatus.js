@@ -1,4 +1,14 @@
 import StatusCards, { useOverview } from './StatusCards';
+import useSchoolProfile from '../School/useSchoolProfile';
+
+// '12 College · 8 Senior High', only for the levels this school offers
+function useLevelNote() {
+  const { levels } = useSchoolProfile();
+  return (counts, extra = '') =>
+    counts
+      ? [...(levels.length > 1 ? levels.map((l) => `${counts[l.value] ?? 0} ${l.label}`) : []), extra].filter(Boolean).join(' · ')
+      : '';
+}
 
 // Status cards for each page, built from /api/overview.
 
@@ -23,6 +33,7 @@ function semesterCard(label, sem) {
 
 export function SubjectsStatus() {
   const { overview, isLoading } = useOverview();
+  const levelNote = useLevelNote();
   const s = overview?.subjects;
   return (
     <StatusCards
@@ -31,7 +42,7 @@ export function SubjectsStatus() {
         {
           label: 'Subjects',
           value: s?.total,
-          note: s ? `${s.college} college · ${s.shs} Senior High` : '',
+          note: levelNote(s),
           tone: s && !s.total ? 'warn' : 'info',
         },
         {
@@ -61,6 +72,7 @@ export function SubjectsStatus() {
 
 export function RoomsStatus() {
   const { overview, isLoading } = useOverview();
+  const levelNote = useLevelNote();
   const r = overview?.rooms;
   return (
     <StatusCards
@@ -69,7 +81,7 @@ export function RoomsStatus() {
         {
           label: 'Rooms',
           value: r?.total,
-          note: r ? `${r.college} college · ${r.shs} Senior High · ${r.shared} shared` : '',
+          note: levelNote(r, r ? `${r.shared} shared` : ''),
           tone: r && !r.total ? 'warn' : 'info',
         },
         {
@@ -96,6 +108,7 @@ export function RoomsStatus() {
 
 export function CoursesStatus() {
   const { overview, isLoading } = useOverview();
+  const levelNote = useLevelNote();
   const c = overview?.courses;
   return (
     <StatusCards
@@ -104,7 +117,7 @@ export function CoursesStatus() {
         {
           label: 'Courses',
           value: c?.total,
-          note: c ? `${c.college} college · ${c.shs} Senior High` : '',
+          note: levelNote(c),
           tone: c && !c.total ? 'warn' : 'info',
         },
         {

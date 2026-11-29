@@ -7,6 +7,8 @@ import { MdAdd, MdDelete, MdInfo, MdRestartAlt } from 'react-icons/md';
 import { MainLayout } from '@/components/Layouts';
 import { Button } from '@/components/Buttons';
 import { SpinnerLoader } from '@/components/Loaders';
+import SchoolProfileForm from '@/components/School/SchoolProfileForm';
+import useSchoolProfile from '@/components/School/useSchoolProfile';
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS = [1, 2, 3, 4, 5];
@@ -111,6 +113,7 @@ function Section({ title, description, children }) {
 
 export default function SchoolRules() {
   const { data, mutate, isLoading } = useSWR('/api/school-rules');
+  const school = useSchoolProfile();
   const [rules, setRules] = useState(null);
   const [errors, setErrors] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -173,7 +176,7 @@ export default function SchoolRules() {
   return (
     <>
       <Head>
-        <title>School rules | CMI - Scheduler</title>
+        <title>School setup | Class Scheduler</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -189,6 +192,22 @@ export default function SchoolRules() {
             scheduled.
           </p>
         </div>
+
+        <Section title="Your school" description="Shown in the sidebar and on printed timetables. Levels you don't offer are hidden everywhere.">
+          {school.isLoading ? (
+            <SpinnerLoader size={28} />
+          ) : (
+            <SchoolProfileForm
+              key={JSON.stringify(school.profile)}
+              initial={school.profile}
+              submitLabel="Save school"
+              onSaved={async () => {
+                await school.mutate();
+                toast.success('School saved');
+              }}
+            />
+          )}
+        </Section>
 
         {(isLoading || !rules) && <SpinnerLoader size={36} />}
 
@@ -377,5 +396,5 @@ export default function SchoolRules() {
 }
 
 SchoolRules.getLayout = function getLayout(page) {
-  return <MainLayout name="School rules">{page}</MainLayout>;
+  return <MainLayout name="School setup">{page}</MainLayout>;
 };

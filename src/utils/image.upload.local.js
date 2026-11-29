@@ -5,17 +5,18 @@
  */
 const MAX = 320;
 
-function shrink(dataUrl) {
+/** Shrink a data: URL image to at most `max` px (keeps PNG transparency for logos). */
+export function shrink(dataUrl, max = MAX, type = 'image/jpeg') {
   if (typeof document === 'undefined') return Promise.resolve(dataUrl);
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      resolve(canvas.toDataURL(type, 0.85));
     };
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;

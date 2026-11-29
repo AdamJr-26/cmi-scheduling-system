@@ -11,6 +11,7 @@ const ROUTES = [
   ['/api/auto-schedule', () => import('@/api/auto-schedule')],
   ['/api/overview', () => import('@/api/overview')],
   ['/api/school-rules', () => import('@/api/school-rules')],
+  ['/api/school-profile', () => import('@/api/school-profile')],
   ['/api/setup-status', () => import('@/api/setup-status')],
   ['/api/timetables', () => import('@/api/timetables')],
   ['/api/courses', () => import('@/api/courses/index')],

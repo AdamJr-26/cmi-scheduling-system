@@ -9,7 +9,7 @@ export default function Document() {
         <meta name="theme-color" content="#4352ff" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="CMI Scheduler" />
+        <meta name="apple-mobile-web-app-title" content="Class Scheduler" />
       </Head>
       <body>
         <Main />

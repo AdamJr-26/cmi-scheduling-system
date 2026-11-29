@@ -115,7 +115,7 @@ export function exportBackup() {
   return {
     format: FORMAT,
     version: FORMAT_VERSION,
-    app: 'CMI Scheduler',
+    app: 'Class Scheduler',
     savedAt: new Date().toISOString(),
     data: state.data,
   };
@@ -131,7 +131,7 @@ export function markBackedUp() {
 /** Replace everything with a backup file's contents. Throws if it isn't one. */
 export async function importBackup(file, { isSample = false } = {}) {
   if (!file || file.format !== FORMAT || typeof file.data !== 'object') {
-    throw new Error("This file isn't a CMI Scheduler backup.");
+    throw new Error("This file isn't a Class Scheduler backup.");
   }
   if (file.version > FORMAT_VERSION) {
     throw new Error('This backup was made by a newer version of the app.');

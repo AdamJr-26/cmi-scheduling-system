@@ -57,7 +57,7 @@ export default function DataPage() {
   return (
     <>
       <Head>
-        <title>Data & backup | CMI - Scheduler</title>
+        <title>Data & backup | Class Scheduler</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <div className="flex w-full max-w-[900px] flex-col gap-6 p-6">

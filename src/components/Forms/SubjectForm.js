@@ -10,6 +10,7 @@ import { subjectSchema } from '@/lib/validators/subject-validator';
 import { toast } from 'react-hot-toast';
 import { useState } from 'react';
 import { PopupLoader } from '../Loaders';
+import useSchoolProfile from '../School/useSchoolProfile';
 
 // how a subject's weekly hours (1 unit = 1 hour) can be spread over the week
 const hoursEach = (units, days) => {
@@ -29,6 +30,7 @@ export default function SubjectForm({
   onAfterSubmit = () => {},
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const { levels } = useSchoolProfile();
   const subjectFormik = useFormik({
     initialValues: {
       code: initialData?.code || '',
@@ -38,7 +40,7 @@ export default function SubjectForm({
         ? initialData?.assignedTeachers
         : [],
       semester: initialData?.semester || 1,
-      type: initialData?.type || 'college',
+      type: initialData?.type || levels[0].value,
       meetingsPerWeek: initialData?.meetingsPerWeek || 0,
     },
     onSubmit: handleSubmit,
@@ -93,6 +95,8 @@ export default function SubjectForm({
           placeholder="e.g. Applications Development"
         />
         <InputField type="number" name="units" label="Units" />
+        {/* only when the school offers more than one level */}
+        {levels.length > 1 && (
         <RadioSelect
           label="Level"
           error={
@@ -116,6 +120,7 @@ export default function SubjectForm({
             Senior High
           </RadioSelectItem>
         </RadioSelect>
+        )}
         <RadioSelect
           label="Semester"
           error={

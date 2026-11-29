@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import classNames from 'classnames';
+import useSchoolProfile from '../School/useSchoolProfile';
 import { toast } from 'react-hot-toast';
-import { MdEditCalendar, MdCheckCircle, MdInfo, MdWarning } from 'react-icons/md';
+import {
+  MdEditCalendar,
+  MdCheckCircle,
+  MdInfo,
+  MdWarning,
+} from 'react-icons/md';
 import Link from 'next/link';
 import Modal from './Modal';
 import { Button } from '../Buttons';
@@ -42,7 +48,10 @@ function UnplacedByTeacher({ items }) {
         <li key={index} className="flex flex-col gap-1">
           {group.teachers.length ? (
             group.teachers.map((t) => (
-              <p key={t.id} className="flex flex-wrap items-center gap-x-2 text-xs text-warning-800">
+              <p
+                key={t.id}
+                className="flex flex-wrap items-center gap-x-2 text-xs text-warning-800"
+              >
                 <span className="font-semibold">{t.name}</span>
                 <span
                   className={classNames('rounded-full px-2 text-[11px]', {
@@ -53,16 +62,22 @@ function UnplacedByTeacher({ items }) {
                   {t.type === 'part-time' ? 'part-time' : 'full-time'}
                 </span>
                 <span title="Booked hours this week out of the hours they can teach">
-                  {hours(t.bookedMinutes)} booked of {hours(t.availableMinutes)} available
+                  {hours(t.bookedMinutes)} booked of {hours(t.availableMinutes)}{' '}
+                  available
                 </span>
               </p>
             ))
           ) : (
-            <p className="text-xs font-semibold text-warning-800">No teacher assigned</p>
+            <p className="text-xs font-semibold text-warning-800">
+              No teacher assigned
+            </p>
           )}
           <p className="text-xs uppercase text-warning-700">
             {group.subjects
-              .map((u) => `${u.course} ${u.year}${u.section} ${u.subject} (${hours(u.minutesMissing)})`)
+              .map(
+                (u) =>
+                  `${u.course} ${u.year}${u.section} ${u.subject} (${hours(u.minutesMissing)})`
+              )
               .join(', ')}
           </p>
         </li>
@@ -79,29 +94,54 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
   const { mutate } = useSWRConfig();
   const [semester, setSemester] = useState('1');
   const [level, setLevel] = useState('');
+  const { levels: offered } = useSchoolProfile();
+  const offers = (value) => offered.some((o) => o.value === value);
   const [courseId, setCourseId] = useState('');
   const [oneDay, setOneDay] = useState(false);
-  const { data: rulesResult } = useSWR(isOpen ? '/api/school-rules' : null, fetchJson);
+  const { data: rulesResult } = useSWR(
+    isOpen ? '/api/school-rules' : null,
+    fetchJson
+  );
   const rules = rulesResult?.data?.rules;
   const [preview, setPreview] = useState(null);
   const [isWorking, setIsWorking] = useState(false);
 
-  const { data: college } = useSWR(isOpen ? '/api/courses?type=college&limit=100&page=1' : null, fetchJson);
-  const { data: shs } = useSWR(isOpen ? '/api/courses?type=shs&limit=100&page=1' : null, fetchJson);
+  const { data: college } = useSWR(
+    isOpen ? '/api/courses?type=college&limit=100&page=1' : null,
+    fetchJson
+  );
+  const { data: shs } = useSWR(
+    isOpen ? '/api/courses?type=shs&limit=100&page=1' : null,
+    fetchJson
+  );
   const courseGroups = useMemo(
-    () => [
-      { level: 'college', label: 'College', courses: college?.data?.docs || [] },
-      { level: 'shs', label: 'Senior High', courses: shs?.data?.docs || [] },
-    ].filter((g) => !level || g.level === level),
-    [college, shs, level]
+    () =>
+      [
+        {
+          level: 'college',
+          label: 'College',
+          courses: college?.data?.docs || [],
+        },
+        { level: 'shs', label: 'Senior High', courses: shs?.data?.docs || [] },
+      ].filter((g) => offers(g.level) && (!level || g.level === level)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [college, shs, level, offered]
   );
 
   // days, hours, breaks and limits come from the saved School rules
-  const options = { semester, level: level || undefined, courseId: courseId || undefined, oneDay };
+  const options = {
+    semester,
+    level: level || undefined,
+    courseId: courseId || undefined,
+    oneDay,
+  };
   const scopeLabel = [
     SEMESTERS.find((s) => s.value === semester)?.label,
     courseId
-      ? courseGroups.flatMap((g) => g.courses).find((c) => c._id === courseId)?.code?.toUpperCase()
+      ? courseGroups
+          .flatMap((g) => g.courses)
+          .find((c) => c._id === courseId)
+          ?.code?.toUpperCase()
       : LEVELS.find((l) => l.value === level)?.label,
   ]
     .filter(Boolean)
@@ -131,7 +171,10 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
         // refresh the statuses and timetables that are on screen
         mutate((key) => {
           const url = Array.isArray(key) ? key[0] : key;
-          return typeof url === 'string' && /\/api\/(courses|schedules|rooms|teachers|setup-status)/.test(url);
+          return (
+            typeof url === 'string' &&
+            /\/api\/(courses|schedules|rooms|teachers|setup-status)/.test(url)
+          );
         });
         setPreview(null);
         onClose();
@@ -169,7 +212,9 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
               key={s.value}
               type="button"
               onClick={() => change(setSemester)(s.value)}
-              className={classNames('tab-sm', { 'tab-active': semester === s.value })}
+              className={classNames('tab-sm', {
+                'tab-active': semester === s.value,
+              })}
             >
               {s.label}
             </button>
@@ -177,24 +222,28 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="font-display font-medium">Level</p>
-        <div className="flex gap-2">
-          {LEVELS.map((l) => (
-            <button
-              key={l.value}
-              type="button"
-              onClick={() => {
-                change(setLevel)(l.value);
-                setCourseId('');
-              }}
-              className={classNames('tab-sm', { 'tab-active': level === l.value })}
-            >
-              {l.label}
-            </button>
-          ))}
+      {offered.length > 1 && (
+        <div className="flex flex-col gap-2">
+          <p className="font-display font-medium">Level</p>
+          <div className="flex gap-2">
+            {LEVELS.filter((l) => !l.value || offers(l.value)).map((l) => (
+              <button
+                key={l.value}
+                type="button"
+                onClick={() => {
+                  change(setLevel)(l.value);
+                  setCourseId('');
+                }}
+                className={classNames('tab-sm', {
+                  'tab-active': level === l.value,
+                })}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <label className="flex flex-col gap-2">
         <span className="font-display font-medium">Courses</span>
@@ -204,7 +253,9 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
           className="rounded-lg border border-ship-gray-200 bg-white p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500"
         >
           <option value="">
-            {level ? `All ${LEVELS.find((l) => l.value === level).label} courses` : 'All courses'}
+            {level
+              ? `All ${LEVELS.find((l) => l.value === level).label} courses`
+              : 'All courses'}
           </option>
           {courseGroups.map((group) => (
             <optgroup key={group.label} label={group.label}>
@@ -226,18 +277,27 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
           className="mt-0.5 h-4 w-4 accent-primary-500"
         />
         <span className="flex flex-col">
-          <span className="font-display text-sm font-medium">Keep each subject on one day</span>
+          <span className="font-display text-sm font-medium">
+            Keep each subject on one day
+          </span>
           <span className="text-xs text-gray-500">
-            Don&apos;t split a subject across the week (e.g. one 3-hour class instead of 1 hour on Mon, Wed
-            and Fri). Subjects with their own &quot;Meetings per week&quot; setting keep it.
+            Don&apos;t split a subject across the week (e.g. one 3-hour class
+            instead of 1 hour on Mon, Wed and Fri). Subjects with their own
+            &quot;Meetings per week&quot; setting keep it.
           </span>
         </span>
       </label>
 
       <div className="flex flex-col gap-2 rounded-lg bg-gray-50 p-3 text-sm">
         <div className="flex items-center justify-between gap-2">
-          <p className="font-display font-medium">Following your School rules</p>
-          <Link href="/school-rules" className="text-xs text-primary-600 hover:underline" onClick={onClose}>
+          <p className="font-display font-medium">
+            Following your School rules
+          </p>
+          <Link
+            href="/school-rules"
+            className="text-xs text-primary-600 hover:underline"
+            onClick={onClose}
+          >
             Edit rules
           </Link>
         </div>
@@ -246,12 +306,13 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
         ) : (
           <ul className="flex flex-col gap-0.5 text-xs text-gray-600">
             <li>
-              <b>Days:</b> {rules.days.map((d) => DAY_NAMES[d - 1]).join(', ')} · <b>Hours:</b>{' '}
-              {timeLabel(rules.open)}–{timeLabel(rules.close)}
+              <b>Days:</b> {rules.days.map((d) => DAY_NAMES[d - 1]).join(', ')}{' '}
+              · <b>Hours:</b> {timeLabel(rules.open)}–{timeLabel(rules.close)}
               {(rules.dayHours || []).map((h) => (
                 <span key={h.day}>
                   {' '}
-                  · <b>{DAY_NAMES[h.day - 1]}:</b> {timeLabel(h.open)}–{timeLabel(h.close)}
+                  · <b>{DAY_NAMES[h.day - 1]}:</b> {timeLabel(h.open)}–
+                  {timeLabel(h.close)}
                 </span>
               ))}
             </li>
@@ -259,23 +320,33 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
               <b>Breaks:</b>{' '}
               {rules.breaks.length
                 ? rules.breaks
-                    .map((b) => `${b.name} ${timeLabel(b.start)}–${timeLabel(b.end)}`)
+                    .map(
+                      (b) =>
+                        `${b.name} ${timeLabel(b.start)}–${timeLabel(b.end)}`
+                    )
                     .join(', ')
                 : 'none'}
             </li>
             <li>
               <b>Limits:</b> teachers ≤ {rules.teacherMaxHoursPerDay}h/day and ≤{' '}
-              {rules.teacherMaxConsecutiveHours}h in a row · sections ≤ {rules.sectionMaxHoursPerDay}h/day · classes ≤{' '}
+              {rules.teacherMaxConsecutiveHours}h in a row · sections ≤{' '}
+              {rules.sectionMaxHoursPerDay}h/day · classes ≤{' '}
               {rules.maxClassHours}h
             </li>
-            <li className="text-gray-500">Part-time teachers only get classes in their own available days and times.</li>
+            <li className="text-gray-500">
+              Part-time teachers only get classes in their own available days
+              and times.
+            </li>
           </ul>
         )}
       </div>
 
       {isWorking && (
         <div className="animate-pop flex items-center gap-3 rounded-lg bg-primary-50 p-4 text-sm text-primary-900">
-          <MdEditCalendar size={20} className="animate-sparkle flex-shrink-0 text-primary-500" />
+          <MdEditCalendar
+            size={20}
+            className="animate-sparkle flex-shrink-0 text-primary-500"
+          />
           Working out a timetable… this takes a few seconds.
         </div>
       )}
@@ -290,7 +361,10 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
           ) : (
             <>
               <p className="flex gap-2 text-sm">
-                <MdEditCalendar size={18} className="flex-shrink-0 text-primary-500" />
+                <MdEditCalendar
+                  size={18}
+                  className="flex-shrink-0 text-primary-500"
+                />
                 <span>
                   Can schedule <b>{preview.stats.placed}</b> of{' '}
                   <b>{preview.stats.toSchedule}</b> subjects that still need
@@ -314,7 +388,10 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
                         </b>{' '}
                         — {p.teacher}:{' '}
                         {p.meetings
-                          .map((m) => `${DAY_NAMES[m.day - 1]} ${m.start}–${m.end} (${m.room.toUpperCase()})`)
+                          .map(
+                            (m) =>
+                              `${DAY_NAMES[m.day - 1]} ${m.start}–${m.end} (${m.room.toUpperCase()})`
+                          )
                           .join(', ')}
                       </li>
                     ))}
@@ -322,7 +399,10 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
                 </details>
               )}
               {reasons.map(([reason, items]) => (
-                <div key={reason} className="flex flex-col gap-1 rounded-md bg-warning-100 p-3 text-sm">
+                <div
+                  key={reason}
+                  className="flex flex-col gap-1 rounded-md bg-warning-100 p-3 text-sm"
+                >
                   <p className="flex gap-2 font-medium text-warning-800">
                     <MdWarning size={18} className="flex-shrink-0" />
                     {items.length} couldn&apos;t be placed: {reason}
@@ -352,7 +432,11 @@ export default function AutoScheduleModal({ isOpen, onClose }) {
             Save {preview.stats.placed} schedules
           </Button>
         ) : (
-          <Button fullWidth onClick={() => run(false)} disabled={isWorking || !!preview}>
+          <Button
+            fullWidth
+            onClick={() => run(false)}
+            disabled={isWorking || !!preview}
+          >
             Preview
           </Button>
         )}

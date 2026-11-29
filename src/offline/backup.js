@@ -13,7 +13,7 @@ export function downloadBackup() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `CMI-Scheduler-backup_${stamp()}.json`;
+  a.download = `Class-Scheduler-backup_${stamp()}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -28,7 +28,7 @@ export async function openBackupFile(file) {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("This file isn't a CMI Scheduler backup.");
+    throw new Error("This file isn't a Class Scheduler backup.");
   }
   await importBackup(parsed);
 }
